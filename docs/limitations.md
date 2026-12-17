@@ -42,6 +42,15 @@ settle it was not available, and `docs/RELEASE-BLOCKERS.md` names what would set
 | **The 10 000-response byte-identity row is one machine, one shape** | loopback, HTTP/1.1, four chunks per response; not TLS, not HTTP/2, not a real provider's timing | `bench/results/2026-11-20-stream-identity.json` |
 | **Three OTLP products remain unmeasured** | OpenTelemetry Collector, Grafana Tempo and Jaeger need a Go binary whose download this sandbox cannot reach; Phoenix's gRPC listener is also unmeasured | `docs/RELEASE-BLOCKERS.md` B5 |
 
+## ChatGPT
+
+| Limitation | What it means for you | Evidence |
+|---|---|---|
+| **ChatGPT cannot reach your machine's loopback port** | the MCP endpoint (`blackbox mcp`) has to be published over public HTTPS — `--public` on a host, or a tunnel you run (`cloudflared`, `ngrok`) — before ChatGPT can add it | `docs/chatgpt.md` §2; `examples/verify/test_mcp_chatgpt.py` |
+| **ChatGPT does not instrument your app** | it reads capsules BlackBox has already recorded (`blackbox proxy`, `blackbox run`, `blackbox.install()`), and `upload_capsule` stores a capsule a client sent you; recording is the local half | `docs/chatgpt.md` §5 |
+| **A live ChatGPT account calling the endpoint through a tunnel is unmeasured** | no network egress or ChatGPT login in the build environment; the protocol is verified over loopback with a real HTTP client | `docs/chatgpt.md` §7 |
+| **The release workflow has never run** | `.github/workflows/release.yml` builds, publishing to PyPI and GHCR on a `v*` tag; there is no tag and no registry credential in this environment, so it is written and not executed | `.github/workflows/release.yml` |
+
 ## Process
 
 | Limitation | What it means |

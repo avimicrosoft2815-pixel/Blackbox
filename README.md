@@ -142,5 +142,4 @@ Data lives where you ran the app (`./tape/`, `./capsules/`); `--data-dir` puts i
 
 ## Licence
 
-`pyproject.toml` declares Apache-2.0, but the repository has **no `LICENSE` file** — the metadata and the tree disagree,
-and the owner has to settle it. Until then, ask before redistributing.
+Apache-2.0. `pyproject.toml` declares it and [`LICENSE`](LICENSE) is the license text in the tree.

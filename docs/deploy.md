@@ -18,9 +18,10 @@ them want the same three properties of that directory:
   `/tmp` with it, and a tape that vanished before recovery is a capsule that was never written.
 
 A tape is ~16 MiB per segment (`DEFAULT_SEGMENT_BYTES`) and a capsule is the compressed size of the segments it
-seals. `blackbox retention` explains what a retention pass would delete from a directory and never deletes anything;
-deleting capsules is your script's job until the writer-owned pass lands (see `docs/cli.md`, "Why `retention` cannot
-delete").
+seals. `blackbox retention` explains what a retention pass would delete from a directory and deletes nothing unless
+you add `--apply`, which reopens the tape's writer, commits the `GAP` that declares the hole, then unlinks the
+victims (see `docs/cli.md`, "Why `retention` only deletes with `--apply`"). Capsules themselves are files: removing a
+whole capsule is your script's job.
 
 ## Shape 1 — a process on a machine: `blackbox run`
 
@@ -156,8 +157,7 @@ Be honest with the person deploying this:
 * **no distribution of `blackbox-recorder` is on PyPI** — `pip install blackbox-recorder` does not work today; install
   from the repository (`pip install .`) or a built wheel;
 * **no container image is on a registry** — build `examples/docker/Dockerfile` yourself;
-* **no `LICENSE` file is in the tree** — `pyproject.toml` declares Apache-2.0 and the README says the metadata and the
-  tree disagree, so ask before redistributing;
+* **the `LICENSE` file is in the tree now** — Apache-2.0, matching `pyproject.toml`;
 * **Windows and macOS are not measured this session** (`docs/STATUS.md` says so), and a macOS cell in
   `docs/attach.md` says `unverified` until a run puts a date and a version on it;
 * **the gateway has no authentication and no TLS on its listener** — it is a loopback hop; the TLS it terminates is

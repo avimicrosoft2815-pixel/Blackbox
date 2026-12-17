@@ -184,7 +184,7 @@ recorder and is stated in the installer rather than discovered later. Delete the
 
 ```sh
 blackbox ls                      # what is recorded, and how big
-blackbox retention --json        # what a cleanup would remove and why; it never deletes
+blackbox retention --json        # what a cleanup would remove and why; add --apply to delete (GAP first)
 ```
 
 Both claims are checked rather than assumed. The `.deb` ships nothing outside `/usr`, has no `postrm` or `prerm`, and its

@@ -37,7 +37,9 @@ LOOPBACK = ("cap_sdk/mock_provider.py",)
 # allowed `http.server`/`socket`/`socketserver` and NOTHING else — no `ssl`, no `urllib`, no client socket call. The
 # scope is asserted, not assumed: `tests/test_ui_server.py` checks the bind tuple is a loopback literal, that the module
 # has no `connect`/`create_connection`/`urlopen` call at all, and that no `0.0.0.0` appears in it.
-SERVERS = ("ui/server.py", "ui/app.py")
+#: The ChatGPT-facing MCP endpoint (`blackbox mcp`): a listener for a client that cannot reach this machine, so it is
+#: allowed `http.server` on the same terms as the viewer — declared here, never a client, and its scope is `--data-dir`.
+SERVERS = ("ui/server.py", "ui/app.py", "mcp/server.py")
 SERVER_MODULES = frozenset({"http", "socket", "socketserver"})
 # `urllib.parse` splits a request path; `urllib.request` would fetch one and stays banned. Same permission the proxy has.
 SERVER_DOTTED = frozenset({"urllib.parse"})

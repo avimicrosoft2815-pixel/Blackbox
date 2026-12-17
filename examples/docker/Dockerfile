@@ -11,6 +11,11 @@
 #   #   BLACKBOX_PROXY=1
 #   #   BLACKBOX_RUN_ID=<the id the gateway prints on its ready line>
 #
+# To serve the sealed capsules to ChatGPT instead (or as well), run the MCP endpoint from the same image:
+#   docker run --rm -p 127.0.0.1:8765:8765 -v blackbox-data:/data blackbox-proxy \
+#       blackbox mcp --public --host-header <your-public-host>
+# The gateway command is the entrypoint default; passing a command replaces it.
+#
 # The image is written, not built, in the session that added it: there is no container engine on this machine, so the
 # only claim is that the commands above are what a Docker host would run. `docs/deploy.md` says the same in prose.
 #
@@ -54,3 +59,6 @@ EXPOSE 8787
 # `exec` form: `blackbox` is PID 1, so the container's SIGTERM reaches it and the tape is sealed and recovered on
 # `docker stop`. A shell form would swallow the signal and the capsule would never be written.
 ENTRYPOINT ["blackbox", "proxy", "--port", "8787", "--bind", "0.0.0.0", "--bind-unsafe", "--data-dir", "/data"]
+# `docker run … blackbox mcp --public` replaces the entrypoint only if --entrypoint is passed; a command alone is
+# appended to the gateway's flags. Use: docker run --rm --entrypoint blackbox -v blackbox-data:/data \
+#   -p 127.0.0.1:8765:8765 blackbox-proxy mcp --public --data-dir /data --port 8765

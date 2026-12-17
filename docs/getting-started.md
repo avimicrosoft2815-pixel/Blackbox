@@ -69,8 +69,8 @@ blackbox ls                                  # nothing recorded? then there was 
 
 Nothing above deletes a capsule: on Linux the `.deb` ships only files under `/usr` and has no removal script, and the
 Windows uninstaller leaves `%LOCALAPPDATA%\BlackBox` in place — the installer says so during the uninstall rather than
-letting you find out afterwards. Removing recordings is deliberate, with `blackbox retention --json` (which reports and
-never deletes).
+letting you find out afterwards. Removing recordings is deliberate: `blackbox retention --json` reports, and
+`blackbox retention --apply --max-bytes …` commits a `GAP` and then unlinks.
 
 **Evidence.** The package is built and extracted on Linux in `tests/test_desktop_package.py`, which also asserts from the
 built package that nothing installs outside `/usr`, that there is no `postrm`/`prerm`, and that `Version:` is orderable;

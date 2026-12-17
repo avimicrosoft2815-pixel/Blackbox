@@ -117,7 +117,7 @@ blackbox doctor                   # permissions, seams, tapes, hooks, free space
 blackbox status --json            # the build line and the data directory, machine-readable
 ```
 
-`retention` never deletes. A deletion needs `--gc` without `--dry-run`, and a referenced blob is never a candidate.
+`retention` deletes nothing without `--apply`; with `--apply` it commits the `GAP` with the tape's own writer first.
 
 ## Reporting a problem with evidence
 

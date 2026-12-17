@@ -32,14 +32,19 @@ Two conventions run through all of it:
 | `verify` | `verify <capsule…>\|--run\|--writer` — five checks against the capsule's own frames | `--json` | `0` every check passed, `9` a check failed, `2` a target cannot be read |
 | `ls` | `ls [--data DIR]` — lists the capsules in a data directory | `--json` | `0` listed (an empty directory is an answer, not an error), `2` the data directory is a file |
 | `index` | `index [--rebuild] [--dump]` — builds the data directory's index from its capsules | `--json` | `0` built (unreadable capsules are reported), `2` the data directory cannot be used |
-| `retention` | `retention [--max-bytes] [--keep-hours]` — explains what retention would delete, and why; **never deletes** | `--json` | `0` a plan was produced, `2` the data directory or tape cannot be read |
+| `retention` | `retention [--max-bytes] [--keep-hours] [--apply]` — explains what retention would delete, and why; **never deletes without `--apply`**, and `--apply` commits a `GAP` with the tape's own writer first | `--json` | `0` a plan was produced or `--apply` finished cleanly, `1` `--apply` was blocked or aborted, `2` the data directory or tape cannot be read |
+| `recover` | `recover [--writer UUID] [--all] [--force]` — seals the tapes a stopped or killed process left behind into capsules; a tape whose writer is still alive is skipped unless `--force` | `--json` | `0` every tape recovered or nothing to do, `1` a tape was refused (live writer) or failed to recover, `2` usage or the data directory is not a directory |
+| `mcp` | `mcp [--port] [--public] [--host-header HOST] [--token] [--data-dir DIR]` — serves the capsules in a data directory as a Model Context Protocol endpoint for ChatGPT (`POST /mcp`, JSON-RPC 2.0, tools listed in `docs/chatgpt.md`), loopback unless `--public`, no outbound connection | `--json` (`{"event": "ready", …}` when listening, `{"event": "stopped", …}` after shutdown) | `0` stopped cleanly, `10` the listener could not bind, `2` usage |
 | `doctor` | `doctor [--capture\|--tape\|--hooks\|--storage\|--locks]` — probes this machine and this data directory: permissions, the capture seam that would install, what the tapes lost, the hook adapters, free space and a write+fsync+rename probe, and the writer leases | `--json` | `0` nothing failed (a `warn` is not a failure), `8` at least one probe failed, `2` usage |
 
-## Why `retention` cannot delete
+## Why `retention` only deletes with `--apply`
 
 Deletion has to be *declared* first: a `GAP` frame says "this range is gone", and only the tape's writer can commit one.
-A command that unlinked a segment without that frame would leave a tape that looks whole and is not, so `retention`
-produces the plan, prints the span the real pass would declare, and leaves the deleting to the writer that owns the tape.
+A command that unlinked a segment without that frame would leave a tape that looks whole and is not, so the default
+form of `retention` produces the plan, prints the span the real pass would declare, and stops there. `--apply` gives
+the command the writer that owns the tape: it reopens the tape, commits and publishes one `GAP` per span, unlinks the
+victim segments and their seals, closes the writer, and returns `1` if any segment was blocked or the writer had
+degraded before the `GAP` (in which case nothing is unlinked).
 
 ## Why `link` has no `--json`
 

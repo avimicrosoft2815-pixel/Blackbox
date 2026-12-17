@@ -53,9 +53,10 @@ blackbox ls                  # what is there, and how big
 blackbox retention --json    # one row per segment with the reason it would go or stay — deletes nothing
 ```
 
-**`retention` never deletes.** A deletion has to commit a `GAP` frame first, and only the tape's writer can commit one;
-a tool that unlinked a segment without it would leave a tape that looks whole and is not (`docs/cli.md` says the same
-sentence, and `tests/test_retention_dry_run.py` proves the plan writes nothing).
+**`retention` deletes nothing without `--apply`.** A deletion has to commit a `GAP` frame first, and only the tape's
+writer can commit one; `--apply` reopens that writer, commits the `GAP`, then unlinks, and a tool that unlinked a
+segment without it would leave a tape that looks whole and is not (`docs/cli.md` says the same sentence, and
+`tests/test_retention_dry_run.py` proves the default plan writes nothing).
 
 Your recordings are not the package's: `apt remove`, the Windows uninstaller and `pip uninstall` leave the data directory
 where it is. That is deliberate for a recorder — the evidence outlives the program — and it is printed rather than

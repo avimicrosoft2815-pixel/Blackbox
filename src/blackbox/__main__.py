@@ -25,8 +25,10 @@ HELP = ("`status` prints the build line; `run -- cmd` runs a command under the r
         "parts against its own frames; "
         "`ingest` is the command a coding agent's hook runs; `hook install|remove|status` manages the hook adapters; "
         "`index [--rebuild]` builds the data directory's index from its capsules; `retention` explains what the "
-        "retention policy would delete from a tape, and never deletes; `doctor [--capture|--tape|--storage|--hooks|"
-        "--locks]` probes this machine and this data directory and says what is fine")
+        "retention policy would delete from a tape and only deletes with --apply; `recover` seals the tapes a dead "
+        "process left behind into capsules; `mcp` serves the capsules as an MCP endpoint for ChatGPT; "
+        "`doctor [--capture|--tape|--storage|--hooks|--locks]` probes this machine and this data directory and says "
+        "what is fine")
 
 
 # name -> (module, attribute). Nothing is imported until a command is actually chosen: the hook path (`ingest`) is on
@@ -49,6 +51,8 @@ COMMANDS: dict[str, tuple[str, str]] = {
     "desktop": ("blackbox.ui.desktop", "main"),
     "index": ("blackbox.cli.cmd_index", "main"),
     "retention": ("blackbox.cli.cmd_retention", "main"),
+    "recover": ("blackbox.cli.cmd_recover", "main"),
+    "mcp": ("blackbox.mcp.server", "main"),
     "doctor": ("blackbox.cli.cmd_doctor", "main"),
 }
 
@@ -61,7 +65,7 @@ def _load(name: str) -> Callable[[list[str]], int]:
 
 
 KNOWN = ("status", "run", "proxy", "ingest", "hook", "view", "serve", "diagnose", "repair", "link", "capsule", "verify",
-         "ls", "desktop", "index", "retention", "doctor")
+         "ls", "desktop", "index", "retention", "recover", "mcp", "doctor")
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -98,8 +102,8 @@ def main(argv: list[str] | None = None) -> int:
         print("See docs/STATUS.md for what is green, what is pending and what is not testable here.")
         return 0
     print(f"unknown command {args.command!r}; this build implements --version, status, run, proxy, desktop, view, "
-          f"serve, diagnose, repair, link, capsule, verify, ls, ingest, hook, index, retention and doctor",
-          file=sys.stderr)
+          f"serve, diagnose, repair, link, capsule, verify, ls, ingest, hook, index, retention, recover, mcp and "
+          f"doctor", file=sys.stderr)
     return 2
 
 
