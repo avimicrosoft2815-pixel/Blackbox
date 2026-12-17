@@ -5,7 +5,7 @@ It is built from the `v0.1.0` tag (the `release` workflow's run for the tag is l
 set to `0.1.0` and the `desktop` extra declared under `[project.optional-dependencies]`. It is **not on PyPI** — the
 name `blackbox-recorder` there belongs to a different project (`https://pypi.org/project/blackbox-recorder/`, `0.4.3`),
 so the downloads on this release page are the published distribution. Read
-[limitations.md](https://github.com/avimicrosoft2815-pixel/Blackbox/blob/main/docs/limitations.md) before trusting it
+[limitations.md](https://github.com/avimicrosoft2815-pixel/Blackbox/blob/v0.1.0/docs/limitations.md) before trusting it
 with a production incident: the desktop window has not been opened on a real desktop, the Windows installer is unsigned,
 and macOS is experimental.
 
@@ -92,9 +92,9 @@ unsigned: SmartScreen will show a warning.
 
 ## Where to read next
 
-* [`docs/getting-started.md`](getting-started.md) — the eight-step walkthrough from install to a finished incident.
-* [`docs/desktop.md`](desktop.md) — the window, the platform matrix, uninstall and what it keeps.
-* [`docs/chatgpt.md`](chatgpt.md) — exposing capsules to ChatGPT through the `blackbox mcp` endpoint.
-* [`docs/deploy.md`](deploy.md) — a process, a gateway under a supervisor, a container, serverless.
-* [`docs/limitations.md`](limitations.md) — what this build does not do, and how you can tell.
-* [`LICENSE`](../LICENSE) — Apache-2.0.
+* [`docs/getting-started.md`](https://github.com/avimicrosoft2815-pixel/Blackbox/blob/v0.1.0/docs/getting-started.md) — the eight-step walkthrough from install to a finished incident.
+* [`docs/desktop.md`](https://github.com/avimicrosoft2815-pixel/Blackbox/blob/v0.1.0/docs/desktop.md) — the window, the platform matrix, uninstall and what it keeps.
+* [`docs/chatgpt.md`](https://github.com/avimicrosoft2815-pixel/Blackbox/blob/v0.1.0/docs/chatgpt.md) — exposing capsules to ChatGPT through the `blackbox mcp` endpoint.
+* [`docs/deploy.md`](https://github.com/avimicrosoft2815-pixel/Blackbox/blob/v0.1.0/docs/deploy.md) — a process, a gateway under a supervisor, a container, serverless.
+* [`docs/limitations.md`](https://github.com/avimicrosoft2815-pixel/Blackbox/blob/v0.1.0/docs/limitations.md) — what this build does not do, and how you can tell.
+* [`LICENSE`](https://github.com/avimicrosoft2815-pixel/Blackbox/blob/v0.1.0/LICENSE) — Apache-2.0.
