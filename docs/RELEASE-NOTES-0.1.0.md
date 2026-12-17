@@ -2,7 +2,9 @@
 
 **This is the first tagged release of BlackBox, a local-first flight recorder for programs that call a model.**
 It is built from the `v0.1.0` tag (the `release` workflow's run for the tag is linked from this page), with the version
-set to `0.1.0` and the `desktop` extra declared under `[project.optional-dependencies]`. It is **not on PyPI** — the
+set to `0.1.0` and the `desktop` extra declared under `[project.optional-dependencies]`. The tag was re-cut from the
+final `main` (after the app-link fix `1aacbe0`: links in the app page now resolve from the printed `/<token>/` URL) with
+`tools/release/recut.sh v0.1.0`, so every asset on this page was built again from that tree. It is **not on PyPI** — the
 name `blackbox-recorder` there belongs to a different project (`https://pypi.org/project/blackbox-recorder/`, `0.4.3`),
 so the downloads on this release page are the published distribution. Read
 [limitations.md](https://github.com/avimicrosoft2815-pixel/Blackbox/blob/v0.1.0/docs/limitations.md) before trusting it

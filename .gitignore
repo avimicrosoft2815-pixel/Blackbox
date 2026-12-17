@@ -7,3 +7,9 @@ __pycache__/
 build/
 dist/
 .bench/
+# A recording's data directory: tapes, capsules, the stall dump. `blackbox run` writes these beside the app, so a
+# checkout a run touched must not offer them to git (three 16 MiB tapes were committed at 72398c8 before this rule).
+/.blackbox/
+/tape/
+/capsules/
+stall_tb.txt
