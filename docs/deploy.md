@@ -105,8 +105,13 @@ docker build -f examples/docker/Dockerfile -t blackbox-proxy .
 docker run --rm -p 127.0.0.1:8787:8787 -v blackbox-data:/data -e OPENAI_API_KEY=... blackbox-proxy
 ```
 
-The image installs the package from the build context (`pip install --no-deps .`), not from a registry, because no
-distribution of `blackbox-recorder` is published yet. Read "What is not published" below.
+The image installs the package from the build context (`pip install --no-deps .`), not from a registry. Since
+0.1.0 the `release` workflow also builds this image and pushes `ghcr.io/avimicrosoft2815-pixel/blackbox:0.1.0` and `:latest` to GitHub Container
+Registry on a `v*` tag — see the Actions run for the tag — so a Docker host can also:
+
+```sh
+docker run --rm -p 127.0.0.1:8787:8787 -v blackbox-data:/data -e OPENAI_API_KEY=... ghcr.io/avimicrosoft2815-pixel/blackbox:0.1.0
+```
 
 The volume is not optional: capsules are written inside the container's `/data`, and a container removed without one
 takes its capsules with it.
@@ -150,15 +155,20 @@ A capsule is a self-contained `.bbx` file. From a container or a server, a capsu
 Every one of these reads the file locally; none of them makes a network call. `blackbox serve <capsule>` can serve
 one capsule's viewer page on loopback for a browser that refuses `file://`.
 
-## What is not published
+## What is published, and what is not
 
 Be honest with the person deploying this:
 
-* **no distribution of `blackbox-recorder` is on PyPI** — `pip install blackbox-recorder` does not work today; install
-  from the repository (`pip install .`) or a built wheel;
-* **no container image is on a registry** — build `examples/docker/Dockerfile` yourself;
-* **the `LICENSE` file is in the tree now** — Apache-2.0, matching `pyproject.toml`;
-* **Windows and macOS are not measured this session** (`docs/STATUS.md` says so), and a macOS cell in
+* **0.1.0 is published on the GitHub Releases page** (https://github.com/avimicrosoft2815-pixel/Blackbox/releases/tag/v0.1.0): the wheel, the source
+  distribution, the Linux `.deb`, the Windows installer and `SHA256SUMS`. Install the wheel by URL:
+  `pip install "https://github.com/avimicrosoft2815-pixel/Blackbox/releases/download/v0.1.0/blackbox_recorder-0.1.0-py3-none-any.whl"`;
+* **nothing is published on PyPI, and the name is the reason** — the PyPI project `blackbox-recorder` is an unrelated
+  program (`0.4.3`), so `pip install blackbox-recorder` installs that one. Use the release-wheel URL above until the
+  name question is settled by the owner;
+* **the container image is built and pushed to GHCR by the `release` workflow on a `v*` tag**
+  (`ghcr.io/avimicrosoft2815-pixel/blackbox:0.1.0`), or build `examples/docker/Dockerfile` yourself;
+* **the `LICENSE` file is in the tree** — Apache-2.0, matching `pyproject.toml`;
+* **Windows and macOS are not measured by hand** (`docs/STATUS.md` says so), and a macOS cell in
   `docs/attach.md` says `unverified` until a run puts a date and a version on it;
 * **the gateway has no authentication and no TLS on its listener** — it is a loopback hop; the TLS it terminates is
   the upstream's, verified by default (`--insecure-upstream` opts out for one route, for local servers only).

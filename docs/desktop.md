@@ -6,13 +6,20 @@ deliberately does not do, and exactly which of those claims have been run on a r
 
 ## Install
 
+**0.1.0 is published on the [GitHub Releases page](https://github.com/avimicrosoft2815-pixel/Blackbox/releases/tag/v0.1.0)**: `blackbox_recorder-0.1.0-py3-none-any.whl`,
+`blackbox_recorder-0.1.0.tar.gz`, `blackbox-recorder_0.1.0_amd64.deb`, `BlackBox-Setup-0.1.0.exe` and `SHA256SUMS`.
+It is **not on PyPI** (the PyPI name `blackbox-recorder` is another project), so do not `pip install blackbox-recorder`.
+
 ### Debian / Ubuntu (Linux) — the packaged path
 
 ```sh
-sudo apt install ./blackbox_0.1.0.dev0_amd64.deb
+sudo apt install ./blackbox-recorder_0.1.0_amd64.deb
 blackbox desktop            # the window
 blackbox --version          # the build line
 ```
+
+The package is named `blackbox-recorder` because Debian already ships a package named `blackbox` (an X11 window
+manager) that owns `/usr/bin/blackbox`; installing under that name would collide with it.
 
 The package installs `/usr/bin/blackbox`, its library under `/usr/lib/blackbox/`, a `.desktop` entry, a scalable icon,
 and a MIME type so a double-clicked `.bbx` capsule opens in the viewer. It declares `Depends: python3 (>= 3.11),
@@ -23,15 +30,19 @@ Build it yourself, from a checkout, with network available once (for the `pywebv
 
 ```sh
 tools/package/linux/build_deb.sh --out dist
-sudo apt install ./dist/blackbox_0.1.0.dev0_amd64.deb
+sudo apt install ./dist/blackbox-recorder_0.1.0_amd64.deb
 ```
 
-### Any OS, from PyPI — the developer path
+### Any OS, from the release wheel — the developer path
 
 ```sh
-pip install "blackbox-recorder[desktop]"       # the window; the core stays stdlib-only
+pip install "blackbox-recorder[desktop] @ https://github.com/avimicrosoft2815-pixel/Blackbox/releases/download/v0.1.0/blackbox_recorder-0.1.0-py3-none-any.whl"    # the window; the core stays stdlib-only
 blackbox desktop
 ```
+
+`blackbox-recorder[desktop]` declares `pywebview==6.2.1` and nothing else; the core's runtime dependencies stay empty.
+The release wheel is on the GitHub Releases page — it is **not on PyPI**, where the `blackbox-recorder` name belongs to
+a different project.
 
 On Debian/Ubuntu the wheel is not enough for the window — GTK is a distribution package:
 
@@ -165,7 +176,7 @@ the listening socket is closed afterwards.
 |---|---|---|---|---|
 | **Debian 12 (bookworm), x86_64** | **run here, 2026-11-20**: the full suite, `blackbox view/serve`, `desktop --selftest`, `doctor`, the library and setup pages over loopback, and `tools/desktop_journey.sh --automated-only` (records an incident, lists it, verifies it, diagnoses it — `bench/results/2026-11-20-desktop-journey-automated.json`) | **not launched here** — the build machine has no display, no GTK and no WebKit | **`.deb` built and extracted here, 2026-11-20**: 373 entries, `usr/bin/blackbox --version` and `desktop --selftest` both run from the extracted tree (`tests/test_desktop_package.py`, 9) | The window path is covered by `tests/test_desktop.py` with a fake webview; the real window needs a machine with `python3-gi` + `gir1.2-webkit2-4.1` |
 | **Ubuntu 24.04 LTS, x86_64** | same code, CI's `ubuntu-latest` cells | **not launched** | same `.deb` recipe (`gir1.2-webkit2-4.1` is the package name there too) | `ubuntu-latest` CI runs the CLI, not a GUI |
-| **Windows 10/11, x64** | **CI, 2026-11-21 (run `44868905784`, green end to end)**: the staged embeddable tree answers `--version`, `doctor --json` and records a real run; the built installer installs silently into `%LOCALAPPDATA%\Programs\BlackBox`, the installed interpreter answers `--version` and runs `doctor --json`, the same artefact is installed **a second time over the first** (the installer's overwrite path), the upgraded tree answers `--version`, the uninstaller removes the program, and the recordings in `%LOCALAPPDATA%\BlackBox` survive all three. The `windows-latest` suite cells also run the CLI | **not run** — a runner has no interactive desktop, and this build machine has no Windows, no `iscc`, no `wine` and no PowerShell | **built by CI, unsigned**: `BlackBox-Setup-0.1.0.dev0.exe`, 12.4 MiB, sha256 `a883f9a3d755c9b6…` (run `44868905784`). Twelve runs, each of the first eight finding one real defect in the path | Read as *verified unattended, unverified by a person*: no human has clicked through the wizard, opened the Start-menu entry or seen the window on Windows |
+| **Windows 10/11, x64** | **CI, 2026-11-21 (run `44868905784`, green end to end)**: the staged embeddable tree answers `--version`, `doctor --json` and records a real run; the built installer installs silently into `%LOCALAPPDATA%\Programs\BlackBox`, the installed interpreter answers `--version` and runs `doctor --json`, the same artefact is installed **a second time over the first** (the installer's overwrite path), the upgraded tree answers `--version`, the uninstaller removes the program, and the recordings in `%LOCALAPPDATA%\BlackBox` survive all three. The `windows-latest` suite cells also run the CLI | **not run** — a runner has no interactive desktop, and this build machine has no Windows, no `iscc`, no `wine` and no PowerShell | **built by CI, unsigned**: `BlackBox-Setup-0.1.0.exe`, 12.4 MiB, sha256 `a883f9a3d755c9b6…` (run `44868905784`). Twelve runs, each of the first eight finding one real defect in the path | Read as *verified unattended, unverified by a person*: no human has clicked through the wizard, opened the Start-menu entry or seen the window on Windows |
 | **macOS** | CI `macos-latest` cells when a runner is granted (cancelled by capacity at the last two commits) | **not run** | none | **Experimental / unsupported** |
 
 The distinction that matters: *"the code path is tested on Linux"* is not *"the app has been used on Windows"*. The
@@ -174,8 +185,8 @@ second column is evidence, the third is a test double, and the last two rows are
 ## Upgrade, uninstall, and your data
 
 ```sh
-sudo apt install ./blackbox_<newer>.deb     # upgrade in place
-sudo apt remove blackbox                    # removes the program
+sudo apt install ./blackbox-recorder_<newer>.deb   # upgrade in place
+sudo apt remove blackbox-recorder                  # removes the program
 ```
 
 **Your recordings are not the package's.** Capsules and tapes live in your data directory, and neither `apt remove` nor
@@ -231,7 +242,7 @@ that the harness refuses on a headless machine instead of writing a pass.
 
 | Symptom | Cause | Fix |
 |---|---|---|
-| `no window can be opened here: missing pywebview` | the optional extra is not installed | `pip install "blackbox-recorder[desktop]"`, or use the `.deb` |
+| `no window can be opened here: missing pywebview` | the optional extra is not installed | `pip install "blackbox-recorder[desktop] @ https://github.com/avimicrosoft2815-pixel/Blackbox/releases/download/v0.1.0/blackbox_recorder-0.1.0-py3-none-any.whl"`, or use the `.deb` |
 | `missing python3-gi + gir1.2-webkit2-4.1` | the system webview is not installed | `sudo apt install -y python3-gi gir1.2-webkit2-4.1` |
 | The window opens blank | a WebKit typelib version mismatch | `blackbox desktop --selftest`; it reports which GTK/WebKit versions it found |
 | Nothing happens on a server / over SSH | there is no display | this is a desktop app; use `blackbox serve <path>` and open the URL it prints |

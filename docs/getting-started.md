@@ -24,21 +24,34 @@ an error code here is not in the register, or if a step is removed.
 
 ## Step 1 — Install it
 
-**Do this.** On Debian or Ubuntu, the package is a single file:
+**Do this.** BlackBox 0.1.0 is published on the GitHub Releases page
+(`https://github.com/avimicrosoft2815-pixel/Blackbox/releases/tag/v0.1.0`): the wheel, the source distribution, the
+Linux `.deb` and the Windows installer. It is **not on PyPI** — the name `blackbox-recorder` there belongs to another
+program, so do not `pip install blackbox-recorder`. On Debian or Ubuntu, the desktop package is a single file:
 
 ```sh
-sudo apt install ./blackbox_0.1.0.dev0_amd64.deb
+sudo apt install ./blackbox-recorder_0.1.0_amd64.deb
 blackbox --version
 ```
 
-On Windows, run `BlackBox-Setup-0.1.0.dev0.exe` and follow the wizard. It installs for your user only, so it asks for no
-administrator password. From a checkout, with Python 3.11 or newer:
+The package is named `blackbox-recorder` because Debian already has a package named `blackbox` (an X11 window
+manager); the installed command is still `blackbox`.
+
+On Windows, download `BlackBox-Setup-0.1.0.exe` from the release page and run it; follow the wizard. It installs for
+your user only, so it asks for no administrator password, and it is **unsigned** — SmartScreen will warn. On any OS
+with Python 3.11 or newer, install the release wheel by URL (add `[desktop]` for the window's Python half):
+
+```sh
+python3 -m venv .venv && .venv/bin/pip install "https://github.com/avimicrosoft2815-pixel/Blackbox/releases/download/v0.1.0/blackbox_recorder-0.1.0-py3-none-any.whl" && .venv/bin/blackbox --version
+```
+
+From a checkout, with Python 3.11 or newer:
 
 ```sh
 python3 -m venv .venv && .venv/bin/pip install -e . pytest && .venv/bin/blackbox --version
 ```
 
-**You should see** `blackbox 0.1.0.dev0 (format v2)` — the version and the capsule format it writes, which are two
+**You should see** `blackbox 0.1.0 (format v2)` — the version and the capsule format it writes, which are two
 different numbers and both matter. Then:
 
 ```sh
@@ -62,9 +75,9 @@ which SDK it found (naming the exact command for the one you have), and where th
 **Later — upgrading and removing it.** The package and your recordings are separate things, on both targets:
 
 ```sh
-sudo apt install ./blackbox_<newer>.deb      # upgrade in place
-sudo apt remove blackbox                     # removes the program, keeps the recordings
-blackbox ls                                  # nothing recorded? then there was nothing to keep
+sudo apt install ./blackbox-recorder_<newer>.deb   # upgrade in place
+sudo apt remove blackbox-recorder                  # removes the program, keeps the recordings
+blackbox ls                                        # nothing recorded? then there was nothing to keep
 ```
 
 Nothing above deletes a capsule: on Linux the `.deb` ships only files under `/usr` and has no removal script, and the

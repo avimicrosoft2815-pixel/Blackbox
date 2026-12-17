@@ -34,9 +34,10 @@ arch=$(dpkg --print-architecture 2>/dev/null || echo amd64)
 if [ -z "$version" ]; then
   version=$(python3 -c 'import tomllib,sys; print(tomllib.load(open("pyproject.toml","rb"))["project"]["version"])')
 fi
-# Debian versions cannot carry an upstream "dev0" suffix with a dot-free shape we like; keep it, it is legal (0.1.0.dev0
-# sorts before 0.1.0), and note it so a reader does not think this is a release.
-name="blackbox_${version}_${arch}.deb"
+# Debian versions are compared by dpkg's own algorithm (the test at the foot of `tests/test_desktop_package.py`);
+# the package is named `blackbox-recorder` because Debian already has a package named `blackbox` (the X11 window
+# manager) that owns `/usr/bin/blackbox`, so installing under that name would collide with it.
+name="blackbox-recorder_${version}_${arch}.deb"
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 
@@ -83,7 +84,7 @@ chmod 0755 "$pkg/usr/bin/blackbox"
 
 installed_size=$(du -sk "$pkg/usr" | cut -f1)
 cat > "$pkg/DEBIAN/control" <<CONTROL
-Package: blackbox
+Package: blackbox-recorder
 Version: ${version}
 Section: devel
 Priority: optional

@@ -15,7 +15,9 @@ An offline machine needs `wheel` present for that build (`pip install wheel`, th
 --no-build-isolation`), otherwise it stops with `invalid command 'bdist_wheel'`. Until 2026-11-17 the package declared no
 entry point at all, so this command did not exist even after a successful install (D-061).
 
-Expected: `blackbox 0.1.0.dev0 (format v2)`. Do not read the rest of the repository first — that is the point of
+Expected: `blackbox 0.1.0 (format v2)`. (To install the published release instead of a checkout:
+`python3 -m venv .venv && .venv/bin/pip install "https://github.com/avimicrosoft2815-pixel/Blackbox/releases/download/v0.1.0/blackbox_recorder-0.1.0-py3-none-any.whl"` — it is on the GitHub Releases page, not PyPI.)
+Do not read the rest of the repository first — that is the point of
 the test.
 
 ## Task 1 — run a program under the tape and kill it

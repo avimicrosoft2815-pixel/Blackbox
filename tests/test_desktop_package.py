@@ -51,7 +51,7 @@ def _run(root: Path, *args: str) -> subprocess.CompletedProcess[str]:
 # ── the package is a package ─────────────────────────────────────────────────
 def test_the_deb_declares_the_window_it_needs(built: dict[str, Path]) -> None:
     control = _control(built["deb"])
-    assert "Package: blackbox" in control
+    assert "Package: blackbox-recorder" in control
     assert "Architecture: amd64" in control or "Architecture: arm64" in control
     for dependency in ("python3 (>= 3.11)", "python3-gi", "gir1.2-webkit2-4.1"):
         assert dependency in control, f"{dependency} missing from:\n{control}"
@@ -138,7 +138,7 @@ def test_removing_the_package_cannot_delete_recordings(built: dict[str, Path]) -
     """Upgrade and uninstall are the two moments a recorder's data is at risk, and a package is where that is decided.
 
     The recordings live in `~/.blackbox` (or `%LOCALAPPDATA%\\BlackBox` on Windows), which this package never touches: it
-    ships files under `usr/` only and has no `postrm`/`prerm` that could remove anything. That is why `apt remove blackbox`
+    ships files under `usr/` only and has no `postrm`/`prerm` that could remove anything. That is why `apt remove blackbox-recorder`
     keeps the capsules, and why an upgrade cannot lose them either — the same property, from two directions.
     """
     paths = _entries(built["deb"])

@@ -1,6 +1,7 @@
 """Record one OpenAI call from a Python program, with no launcher and no wrapper command.
 
-    pip install "blackbox-recorder[capture]" openai
+    pip install "blackbox-recorder[capture] @ https://github.com/avimicrosoft2815-pixel/Blackbox/releases/download/v0.1.0/blackbox_recorder-0.1.0-py3-none-any.whl" openai
+    # (0.1.0 is on GitHub Releases, not PyPI: the PyPI name belongs to another project)
     export OPENAI_API_KEY=...
     python examples/openai_python.py
 

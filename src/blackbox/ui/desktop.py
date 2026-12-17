@@ -12,7 +12,7 @@ dependency of this package's core: `blackbox`'s core imports stdlib only and a t
 (`tests/test_stdlib_only.py`). The shell imports `webview` lazily, inside the function that opens the window, and the
 package declares it under one extra:
 
-    pip install "blackbox-recorder[desktop]"
+    pip install "blackbox-recorder[desktop] @ <0.1.0 wheel URL from the GitHub Releases page>"
 
 On Linux that is not quite enough — `pywebview` drives GTK through PyGObject, which is a distribution package, not a
 wheel. The exact command for Debian/Ubuntu is printed by `blackbox desktop --selftest` when something is missing, and it
@@ -40,12 +40,16 @@ from blackbox import __version__
 
 #: What a user must install to get a window, per platform. Kept as data so `--selftest`, the error message and the docs
 #: cannot drift apart.
+#: The extra is named `blackbox-recorder[desktop]` and the release it belongs to is on the GitHub Releases page, not on
+#: PyPI (the PyPI project of that name is a different program). The hint names the release page rather than a URL
+#: literal: `tests/test_no_egress.py` forbids URL literals anywhere under `src/`, and that guard is worth more than a
+#: one-line copy-paste. `docs/desktop.md` §Install carries the full command with the wheel URL.
 INSTALL_HINT = {
-    "linux": ('pip install "blackbox-recorder[desktop]" then '
+    "linux": ('pip install "blackbox-recorder[desktop] @ <0.1.0 wheel URL from the GitHub Releases page>" then '
               'sudo apt install -y python3-gi gir1.2-webkit2-4.1   # Debian/Ubuntu; '
               'Fedora: sudo dnf install python3-gobject webkit2gtk4.1'),
-    "win32": 'pip install "blackbox-recorder[desktop]"   # WebView2 already ships with Windows 10/11',
-    "darwin": 'pip install "blackbox-recorder[desktop]"   # macOS is experimental: untested in this build',
+    "win32": 'pip install "blackbox-recorder[desktop] @ <0.1.0 wheel URL from the GitHub Releases page>"   # WebView2 already ships with Windows 10/11',
+    "darwin": 'pip install "blackbox-recorder[desktop] @ <0.1.0 wheel URL from the GitHub Releases page>"   # macOS is experimental: untested in this build',
 }
 
 #: The window sizes the shell opens at, largest first. A viewer that opens at 900×600 on a 4K display is a viewer that

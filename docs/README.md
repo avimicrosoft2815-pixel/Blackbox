@@ -20,10 +20,10 @@
 | know what is private | `privacy.md` |
 | write against it | `cli.md` (the command contract), `format.md` (the bytes), `attach.md` (which SDK builds are verified) |
 | put it inside your own product | `integrate.md` — the three ways in, the variables per client, the link rules |
-| deploy it | `deploy.md` — local, gateway under a supervisor, container, serverless, and what is not published |
+| deploy it | `deploy.md` — local, gateway under a supervisor, container, serverless, and what is published |
 | use it from ChatGPT | `chatgpt.md` — the `blackbox mcp` endpoint, the Plugins → Add custom MCP server steps, the seven tools, and what a ChatGPT app cannot do |
 | understand why a number is what it is | `STATUS.md` (measurements and their JSON), `bench/results/` |
-| review it for release | `gates/README.md`, `gates/READINESS.md`, `gates/G-Capture.md`, `RELEASE-BLOCKERS.md`, `RELEASE-CANDIDATE.md` |
+| review it for release | `RELEASE-NOTES-0.1.0.md` (what the 0.1.0 downloads are and what was run against them), `gates/README.md`, `gates/READINESS.md`, `gates/G-Capture.md`, `RELEASE-BLOCKERS.md`, `RELEASE-CANDIDATE.md` |
 | see the demo rather than the product | `../demo/blackbox-film/docs/showcase.md` |
 
 `errors.md` is generated from `src/blackbox/errors.py` (`python tools/gen_errors_doc.py`), so a code in a terminal and a

@@ -1,13 +1,17 @@
 name: release
 
-# Tag-driven release: build the sdist and wheel, verify the wheel installs and answers `--version`, publish to PyPI
-# with trusted publishing (OIDC, no stored token), attach the artefacts to a GitHub Release, and build/push the
-# gateway image to GHCR. Nothing here runs on a push to a branch; it runs when a `v*` tag is pushed.
+# Tag-driven release: build the sdist and wheel, verify the wheel installs and answers `--version`, build the Linux
+# `.deb`, attach everything to a GitHub Release with a `SHA256SUMS` file, and build/push the gateway image to GHCR.
+# Nothing here runs on a push to a branch; it runs when a `v*` tag is pushed (or by hand with `workflow_dispatch`).
 #
-# What it needs from the owner before the first tag:
-#   * a PyPI trusted publisher for this repository and workflow (`pypi` environment, `release.yml`, `v*` tag);
-#   * GHCR write is granted by the job's own `packages: write` permission and the built-in token;
-#   * the version in `pyproject.toml` must not be a `.dev0`: the job refuses to publish a dev version under a tag.
+# Why there is no PyPI job: the distribution name `blackbox-recorder` on PyPI is owned by an unrelated project
+# (`https://pypi.org/project/blackbox-recorder/`, 0.4.3), so `pip install blackbox-recorder` would install that project,
+# not this one. Until the name question is settled by the owner, the GitHub Release assets are the published
+# distribution and the install lines that work are the release-wheel URLs in README.md and docs/desktop.md.
+#
+# What the workflow needs: `contents: write` (to create the release) and `packages: write` (for GHCR) are granted below
+# to the workflow's own token. The version in `pyproject.toml` must not be a `.dev` build: the job refuses to publish a
+# dev version under a tag.
 on:
   push:
     tags:
@@ -17,7 +21,6 @@ on:
 permissions:
   contents: write
   packages: write
-  id-token: write
 
 jobs:
   build:
@@ -32,7 +35,7 @@ jobs:
       - name: Version must be a release version, not a dev build
         run: |
           python - <<'PY'
-          import re, tomllib
+          import tomllib
           version = tomllib.load(open("pyproject.toml", "rb"))["project"]["version"]
           tag = "${{ github.ref_name }}"
           print("version", version, "tag", tag)
@@ -57,38 +60,59 @@ jobs:
           name: dist
           path: dist/*
 
-  pypi:
+  linux-deb:
     needs: build
     runs-on: ubuntu-latest
-    environment:
-      name: pypi
-      url: https://pypi.org/project/blackbox-recorder/
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@v4
         with:
-          name: dist
-          path: dist
-      - name: Publish to PyPI (trusted publishing)
-        uses: pypa/gh-action-pypi-publish@release/v1
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Build the Debian package
+        run: sh tools/package/linux/build_deb.sh --out dist
+      - name: The package extracts and its launcher runs from the extracted tree
+        run: |
+          set -eu
+          deb=$(ls dist/*.deb)
+          dpkg-deb -x "$deb" /tmp/deb-root
+          /tmp/deb-root/usr/bin/blackbox --version
+          /tmp/deb-root/usr/bin/blackbox status --json | head -5
+          dpkg-deb -I "$deb" | head -12
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-deb
+          path: dist/*.deb
 
   github-release:
-    needs: build
+    needs: [build, linux-deb]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
           name: dist
-          path: dist
-      - name: Attach the sdist and wheel to the GitHub Release
+          path: release-files
+      - uses: actions/download-artifact@v4
+        with:
+          name: linux-deb
+          path: release-files
+      - name: Attach the sdist, wheel and .deb to the GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          set -eu
           tag="${GITHUB_REF_NAME}"
+          cd release-files
+          sha256sum * > SHA256SUMS
+          cat SHA256SUMS
+          cd ..
           if gh release view "$tag" >/dev/null 2>&1; then
-            gh release upload "$tag" dist/* --clobber
+            gh release upload "$tag" release-files/* --clobber
+            gh release edit "$tag" --draft=false --prerelease=false
           else
-            gh release create "$tag" dist/* --title "BlackBox $tag" --notes-file docs/RELEASE-CANDIDATE.md --prerelease
+            gh release create "$tag" release-files/* --title "BlackBox $tag" --notes-file docs/RELEASE-NOTES-0.1.0.md
           fi
 
   image:

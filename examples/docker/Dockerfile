@@ -35,7 +35,7 @@ FROM python:3.12-slim
 
 LABEL org.opencontainers.image.title="blackbox-proxy" \
       org.opencontainers.image.description="BlackBox loopback gateway: records LLM calls to a local tape and seals a capsule on stop" \
-      org.opencontainers.image.version="0.1.0.dev0"
+      org.opencontainers.image.version="0.1.0"
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \

@@ -448,7 +448,7 @@ under `bbx.payload`, or as a digest and a length when they exceed 2 KiB.
 #### `otlp/spans.json` — the same frames as OTLP/JSON (P4-14, D-056)
 
 One `ExportTraceServiceRequest` in proto3 JSON: `resourceSpans[0].resource.attributes` names the capsule
-(`service.name = "blackbox"`, `bbx.capsule.id`), `scopeSpans[0].scope` is `blackbox 0.1.0.dev0`, and `spans` holds the
+(`service.name = "blackbox"`, `bbx.capsule.id`), `scopeSpans[0].scope` is `blackbox 0.1.0`, and `spans` holds the
 run. Kinds are OTLP's (`1` INTERNAL, `3` CLIENT), status codes are `0`/`1`/`2`, int64 values are strings, ids are
 lower-case hex. The same **semconv v1.39.0** pin as the JSONL export, because two exports of one capsule must not
 describe one run in two vocabularies.

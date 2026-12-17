@@ -159,7 +159,7 @@ jobs:
           # `/Odist` puts the artefact in the repository's `dist\`: the definition's `OutputDir=dist` is relative to the
           # script's own directory, so without it the installer landed beside the .iss and the next step looked in the
           # wrong place and reported only "exit code 1" (found on the fourth Windows run).
-          $compileOut = & $iscc "tools\package\windows\blackbox.iss" "/DAppVersion=0.1.0.dev0" "/Odist" 2>&1 | Out-String
+          $compileOut = & $iscc "tools\package\windows\blackbox.iss" "/DAppVersion=0.1.0" "/Odist" 2>&1 | Out-String
           $compileExit = $LASTEXITCODE
           Write-Host $compileOut
           if ($compileExit -ne 0) {

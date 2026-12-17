@@ -34,7 +34,7 @@ API, see `docs/compatibility.md`).
 
 ```sh
 blackbox desktop --selftest                       # names exactly what is missing on this machine
-pip install "blackbox-recorder[desktop]"          # the Python half (pywebview)
+pip install "blackbox-recorder[desktop] @ https://github.com/avimicrosoft2815-pixel/Blackbox/releases/download/v0.1.0/blackbox_recorder-0.1.0-py3-none-any.whl"   # the Python half (pywebview)
 sudo apt install -y python3-gi gir1.2-webkit2-4.1 # the distribution half — see below if this fails
 ```
 

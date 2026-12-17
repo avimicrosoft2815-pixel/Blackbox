@@ -105,12 +105,17 @@ about any real provider — no row in this file that says "verified" means "the 
 
 ## Runtime dependencies
 
-`pip install blackbox-recorder` installs **nothing**. `httpx` is the optional `capture` extra
-(`pip install blackbox-recorder[capture]`), imported inside functions only, and `tests/test_stdlib_only.py` fails if
+Installing the `blackbox-recorder` package installs **nothing** at runtime. `httpx` is the optional `capture` extra
+(`blackbox-recorder[capture]`), imported inside functions only, and `tests/test_stdlib_only.py` fails if
 it ever appears at module scope. Seam C's tests use the published SDKs, so they live in a third extra,
 `blackbox-recorder[capture-sdks]` — a fixture that imitates an SDK can only prove the seam agrees with my idea of the
 SDK, and the day-14 rule is about scripts nobody edited. CI installs `.[dev,capture,capture-sdks]` so the count in
-`docs/STATUS.md` means the same thing on a runner as it does here. Python `>=3.11`.
+`docs/STATUS.md` means the same thing on a runner as it does here. A fourth extra, `blackbox-recorder[desktop]`, adds
+`pywebview==6.2.1` for the `blackbox desktop` window. Python `>=3.11`.
+
+0.1.0 is published on the GitHub Releases page (`https://github.com/avimicrosoft2815-pixel/Blackbox/releases/tag/v0.1.0`), **not on PyPI** — the PyPI
+project named `blackbox-recorder` is a different program, so install the release wheel by URL:
+`pip install "https://github.com/avimicrosoft2815-pixel/Blackbox/releases/download/v0.1.0/blackbox_recorder-0.1.0-py3-none-any.whl"`.
 
 ## What is still pending in this table
 
