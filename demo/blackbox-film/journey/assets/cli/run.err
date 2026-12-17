@@ -1,0 +1,3 @@
+blackbox: python child gets a temporary sitecustomize (/tmp/blackbox-sdk-1fnaaa7c); removed when it exits
+order-desk: failed while reading the response: upstream closed the stream before [DONE]: the assistant message is incomplete
+blackbox: run r_33a2570d92e3e32c · exit 3 · proxy http://127.0.0.1:41209 (5 vars exported) · sdk auto-import (sitecustomize) · recovered r_33a2570d92e3e32c → /opt/demo/film/work/data/capsules/c_725da99a4c39a419.bbx (recovered, root d37da690c28f) and 1 more tape (sdk)

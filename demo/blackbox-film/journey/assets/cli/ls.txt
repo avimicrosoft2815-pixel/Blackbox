@@ -1,0 +1,3 @@
+CAPSULE             RUN                 STATUS                   EVENTS  SIZE    
+c_6ad87866ba584c84  r_33a2570d92e3e32c  recovered/PROCESS_DEATH  5       9.8 KiB 
+c_725da99a4c39a419  r_33a2570d92e3e32c  recovered/PROCESS_DEATH  18      19.3 KiB

@@ -1,0 +1,28 @@
+{
+  "commands": [
+    "capsule",
+    "desktop",
+    "diagnose",
+    "doctor",
+    "hook",
+    "index",
+    "ingest",
+    "link",
+    "ls",
+    "mcp",
+    "proxy",
+    "recover",
+    "repair",
+    "retention",
+    "run",
+    "serve",
+    "status",
+    "verify",
+    "view"
+  ],
+  "format_version": 2,
+  "platform": "Linux-6.1.158+-x86_64-with-glibc2.36",
+  "python": "3.11.2",
+  "stage": "pre-alpha",
+  "version": "0.1.0"
+}

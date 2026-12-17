@@ -1,0 +1,191 @@
+{
+  "schema": "blackbox.journey-storyboard/1",
+  "title": "BlackBox — from GitHub to your own app",
+  "fps": 30,
+  "scenes": [
+    {
+      "id": "cold-open",
+      "chip": "01 · THE PROBLEM",
+      "durationMs": 12500,
+      "label": "Illustrative scenario",
+      "mood": "cold",
+      "captions": [
+        {
+          "at": 500,
+          "text": "Every app that calls a model fails the same way."
+        },
+        {
+          "at": 4090,
+          "text": "The stream stops mid-answer, the logs disagree,"
+        },
+        {
+          "at": 7606,
+          "text": "and the conversation with the model is already gone."
+        }
+      ]
+    },
+    {
+      "id": "download",
+      "chip": "02 · GITHUB",
+      "durationMs": 16000,
+      "label": "The real release page and its five assets (v0.1.0)",
+      "mood": "github",
+      "captions": [
+        {
+          "at": 500,
+          "text": "BlackBox is free and open source, and it starts on GitHub."
+        },
+        {
+          "at": 5462,
+          "text": "One release — v0.1.0 — with the Debian package, the Windows installer,"
+        },
+        {
+          "at": 11142,
+          "text": "the Python wheel, the source, and checksums."
+        }
+      ]
+    },
+    {
+      "id": "install",
+      "chip": "03 · INSTALL",
+      "durationMs": 17500,
+      "label": "",
+      "mood": "terminal",
+      "captions": [
+        {
+          "at": 500,
+          "text": "On Debian or Ubuntu, install the package. On Windows, run the installer —"
+        },
+        {
+          "at": 5773,
+          "text": "it is unsigned, so SmartScreen will warn."
+        },
+        {
+          "at": 8938,
+          "text": "Anywhere else, install the wheel into a virtual environment."
+        },
+        {
+          "at": 12654,
+          "text": "Python 3.11 or newer, and nothing else at runtime."
+        }
+      ]
+    },
+    {
+      "id": "point",
+      "chip": "04 · YOUR APP",
+      "durationMs": 16500,
+      "label": "The demo incident's own app, unmodified",
+      "mood": "terminal",
+      "captions": [
+        {
+          "at": 500,
+          "text": "Now your own application. It already talks to the model through a base URL."
+        },
+        {
+          "at": 5872,
+          "text": "Put one word in front of the command: blackbox run."
+        },
+        {
+          "at": 9929,
+          "text": "Nothing in your code changes. The gateway records every model call as it happens."
+        }
+      ]
+    },
+    {
+      "id": "what",
+      "chip": "05 · WHAT IT DOES",
+      "durationMs": 18500,
+      "label": "Recorded here: a real run of `blackbox run` on the demo incident",
+      "mood": "terminal",
+      "captions": [
+        {
+          "at": 496,
+          "text": "The recorder writes as the call runs,"
+        },
+        {
+          "at": 2608,
+          "text": "so when the process dies, the run is already on disk."
+        },
+        {
+          "at": 6299,
+          "text": "It seals the run into capsules, and a capsule verifies from its own bytes."
+        },
+        {
+          "at": 11596,
+          "text": "This is a real incident, recorded here: the stream stops, the app exits with code 3."
+        }
+      ]
+    },
+    {
+      "id": "app",
+      "chip": "06 · THE APP",
+      "durationMs": 19000,
+      "label": "The real BlackBox app; clicks replayed at the positions the capture script recorded",
+      "mood": "ui",
+      "captions": [
+        {
+          "at": 482,
+          "text": "Open the app and click the run that failed. Every frame of the run is there, in order."
+        },
+        {
+          "at": 5557,
+          "text": "Check the capsule yourself."
+        },
+        {
+          "at": 7333,
+          "text": "Read the diagnosis: what is observed, what is only possible, and what cannot be known."
+        },
+        {
+          "at": 13170,
+          "text": "Then review the proposed fix, approve it with the token, and run the tests you choose."
+        }
+      ]
+    },
+    {
+      "id": "new",
+      "chip": "07 · WHAT IS NEW",
+      "durationMs": 20000,
+      "label": "",
+      "mood": "grid",
+      "captions": [
+        {
+          "at": 700,
+          "text": "What makes this different from a demo: the record is local and you own it."
+        },
+        {
+          "at": 5530,
+          "text": "The checks recompute from the capsule, the diagnosis names its limits,"
+        },
+        {
+          "at": 10940,
+          "text": "and nothing changes your code without your approval."
+        },
+        {
+          "at": 14720,
+          "text": "It also serves the capsules to ChatGPT over MCP — read-only."
+        }
+      ]
+    },
+    {
+      "id": "end",
+      "chip": "08 · GET IT",
+      "durationMs": 11500,
+      "label": "",
+      "mood": "end",
+      "captions": [
+        {
+          "at": 473,
+          "text": "BlackBox. Apache 2.0. Pre-alpha."
+        },
+        {
+          "at": 2436,
+          "text": "github.com/avimicrosoft2815-pixel/Blackbox/releases"
+        },
+        {
+          "at": 5431,
+          "text": "Run your app under it, and the next time something fails — start with the evidence."
+        }
+      ]
+    }
+  ]
+}

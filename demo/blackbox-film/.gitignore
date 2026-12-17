@@ -2,3 +2,7 @@
 # re-rendering them is `npm run film` / `npm run film:4k`.
 frames/
 node_modules/
+journey/out/
+journey/node_modules
+# the 4K master is 100 MB: keep the 1080p downscale in git, the 4K in the workspace
+journey/export/blackbox-journey-4k.mp4

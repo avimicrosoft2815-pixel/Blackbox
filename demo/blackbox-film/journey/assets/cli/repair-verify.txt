@@ -1,0 +1,10 @@
+Executing 1 command(s) through the platform shell in /opt/demo/film/work/repo:
+  $ /opt/demo/film/venv/bin/python -m pytest -q
+These run with your privileges: they can change anything you can. Nothing from the proposal is executed —
+only the commands above, which you supplied on this command line.
+
+PASS  exit   0    0.22s  /opt/demo/film/venv/bin/python -m pytest -q
+      ..                                                                       [100%]
+      2 passed in 0.01s
+
+these commands ran in this process, just now, through the platform shell in the directory named above; the proposal's suggested tests were not executed

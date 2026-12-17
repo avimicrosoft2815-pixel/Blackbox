@@ -1,0 +1,73 @@
+# Repair proposal: Refuse an assistant message the provider never finished
+
+1 file(s), +7 / -6 line(s), directories: .
+
+The recorded incident (capsule c_85b98eccd858bec2) shows one MODEL_REQUEST at node 16384 and no terminal frame: the provider stopped mid-stream. The client folded the partial message and returned it as complete, so the tool call it had started was carried forward with no recorded result. The repair makes an unfinished message an error at the point it is read, which is the earliest place the evidence still says what happened.
+
+## Exact paths
+- replace `app.py` (current sha256 e428b4fe4009)
+
+## Diff
+
+```diff
+--- a/app.py
++++ b/app.py
+@@ -1,7 +1,8 @@
+-"""Synthetic order-desk client — the *pre-fix* version, kept as the repair proposal's target.
++"""Synthetic order-desk client — after the approved repair.
+ 
+-This file is invented for the demo. The bug it contains is the one the recorded incident shows: a stream that ends
+-without `[DONE]` is treated as a finished message, so the assistant's tool call is acted on as if it had a result.
++This file is invented for the demo. The change is the one the repair proposal describes: a stream that ends without
++`[DONE]` raises `IncompleteMessage` instead of looking like a finished message, so nothing downstream acts on a tool call
++whose result was never received.
+ """
+ from __future__ import annotations
+ 
+@@ -11,7 +12,7 @@
+ 
+ 
+ def read_stream(lines: list[str]) -> tuple[str, dict]:
+-    """Fold SSE lines into (text, tool_call). Returns whatever arrived, even if the message is unfinished."""
++    """Fold SSE lines into (text, tool_call). A message without `[DONE]` is refused, not returned."""
+     text = ""
+     tool_call: dict = {}
+     for line in lines:
+@@ -21,11 +22,11 @@
+         if body == "[DONE]":
+             return text, tool_call
+         text += body
+-    return text, tool_call          # BUG: no [DONE] was seen, and this still looks like a complete message
++    raise IncompleteMessage("the stream ended without [DONE]; the assistant message is incomplete")
+ 
+ 
+ def next_action(tool_call: dict) -> str:
+-    """What the app does next. With an unfinished message this is a decision made on partial evidence."""
++    """What the app does next. It is only reached for a message the provider actually finished."""
+     if tool_call.get("name") == "lookup_order":
+         return f"order-lookup:{tool_call.get('arguments', '{}')}"
+     return "reply"
+
+```
+
+## Risk
+- A provider that legitimately ends a stream without [DONE] would now raise; the incident shows one that does, and the guard is the point, but a provider quirk would surface as an error rather than as silent partial data.
+- Callers that catch broad exceptions around read_stream() would see a different exception type.
+- The change does not add a retry: a refused message is still a failed call for the user.
+- app.py: outside the code, test, docs and tool directories
+
+## Tests the proposal suggests — **not run, and not runnable by this command**
+- `python3 -m pytest -q`
+- `python3 -m pytest tests/test_stream_guard.py -q`
+
+## Scope
+- creates: —
+- replaces: app.py
+
+## Approval
+Nothing has been written. To apply exactly this, run:
+
+    blackbox repair apply proposal.json --repo repo --approve 00b7d78d22584c795b5f34f11405a232
+
+The token is bound to this proposal's bytes, this repository, and the hash of every file it touches. If any of
+them change, the apply is refused and you have to look again.

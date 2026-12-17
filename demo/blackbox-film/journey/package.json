@@ -1,0 +1,18 @@
+{
+  "name": "blackbox-journey-film",
+  "private": true,
+  "version": "0.1.0",
+  "description": "The 4K user-journey film: download \u2192 install \u2192 launch \u2192 point at your app \u2192 what was recorded. Renders a real captured app through headless Chromium into ffmpeg. Isolated from the recorder.",
+  "type": "module",
+  "scripts": {
+    "capture": "node capture.mjs",
+    "film": "node render.mjs --width 1920 --height 1080 --label 1080p",
+    "film:4k": "node render.mjs --width 3840 --height 2160 --label 4k",
+    "probe": "node render.mjs --width 1920 --height 1080 --fps 10 --limit 300 --out out/probe.mp4 --no-audio",
+    "still": "node render.mjs --still",
+    "test": "node --test test_journey.mjs"
+  },
+  "devDependencies": {
+    "puppeteer-core": "^26.3.0"
+  }
+}
