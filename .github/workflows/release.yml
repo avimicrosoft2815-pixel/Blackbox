@@ -21,7 +21,6 @@ on:
 permissions:
   contents: write
   packages: write
-  actions: write      # `windows-installer` dispatches `package-windows.yml` for this tag
 
 jobs:
   build:
@@ -117,17 +116,6 @@ jobs:
             [ -f "$notes" ] || notes="docs/RELEASE-CANDIDATE.md"
             gh release create "$tag" release-files/* --title "BlackBox $tag" --notes-file "$notes"
           fi
-
-  # A tag pushed from a branch is not a push of a path the Windows workflow watches, so trigger it here: it builds
-  # the installer, smoke-tests it on a real Windows runner, and attaches the .exe to the release created above.
-  windows-installer:
-    needs: github-release
-    runs-on: ubuntu-latest
-    steps:
-      - name: Trigger the Windows installer workflow for this tag
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh workflow run package-windows.yml --ref "${GITHUB_REF_NAME}"
 
   image:
     needs: build

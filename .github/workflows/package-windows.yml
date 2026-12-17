@@ -29,6 +29,10 @@ on:
     paths:
       - ".github/workflows/package-windows.yml"
       - "tools/package/windows/**"
+    tags:
+      - "v*"
+    # A tag push carries no changed paths, so `paths` alone would not match it; the tag filter above is the separate
+    # event this job needs. On a tag the installer is attached to the GitHub Release the `release` workflow creates.
 
 jobs:
   installer:
@@ -306,13 +310,13 @@ jobs:
           # On a tag the release workflow creates the release just before dispatching this one, but the two jobs can
           # overlap; wait briefly rather than leave the installer off the release because of a race.
           $ready = $false
-          for ($attempt = 0; $attempt -lt 6; $attempt++) {
+          for ($attempt = 0; $attempt -lt 30; $attempt++) {
             gh release view $env:GITHUB_REF_NAME *> $null
             if ($LASTEXITCODE -eq 0) { $ready = $true; break }
-            Start-Sleep -Seconds 10
+            Start-Sleep -Seconds 15
           }
           if (-not $ready) {
-            Write-Host "::error::no release for $env:GITHUB_REF_NAME after a minute; the installer stays on this run's artifact (blackbox-windows-installer) — attach it with: gh release upload $env:GITHUB_REF_NAME <path to BlackBox-Setup-*.exe>"
+            Write-Host "::error::no release for $env:GITHUB_REF_NAME after seven minutes; the installer stays on this run's artifact (blackbox-windows-installer) — attach it with: gh release upload $env:GITHUB_REF_NAME <path to BlackBox-Setup-*.exe>"
             exit 1
           }
           gh release upload $env:GITHUB_REF_NAME $setup --clobber
