@@ -2,7 +2,7 @@
 ;
 ; Build (on a Windows machine, after `build_windows.ps1` has staged `win64\`):
 ;
-;     iscc tools\package\windows\blackbox.iss /DAppVersion=0.1.0.dev0
+;     iscc tools\package\windows\blackbox.iss /DAppVersion=0.1.0
 ;
 ; What it installs: a private Python (the embeddable distribution, staged by `build_windows.ps1`), the BlackBox package
 ; with `pywebview` vendored beside it, a Start Menu entry, an optional desktop icon, and a file association so a

@@ -163,7 +163,7 @@ def _pb(path: Path) -> bytes:
 def test_the_protobuf_decodes_with_an_independent_reader(tmp_path):
     document = _document(_pb(_capsule(tmp_path)))
     assert [span["name"] for span in document["spans"]] == ["bbx.run", "invoke_agent support-agent", "chat gpt-4"]
-    assert document["scope"] == {"name": "blackbox", "version": "0.1.0.dev0"}
+    assert document["scope"] == {"name": "blackbox", "version": "0.1.0"}
     assert document["resource"]["service.name"] == "blackbox"
     assert document["resource"]["bbx.run.id"] == RUN_ID
     run, agent, chat = document["spans"]

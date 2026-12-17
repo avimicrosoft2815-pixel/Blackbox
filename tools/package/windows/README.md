@@ -16,7 +16,7 @@ file is the difference.
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File tools\package\windows\build_windows.ps1
-iscc tools\package\windows\blackbox.iss /DAppVersion=0.1.0.dev0 /Odist
+iscc tools\package\windows\blackbox.iss /DAppVersion=0.1.0 /Odist
 ```
 
 `build_windows.ps1` downloads the Windows embeddable Python 3.11, the package wheel and `pywebview`/`pythonnet`, installs

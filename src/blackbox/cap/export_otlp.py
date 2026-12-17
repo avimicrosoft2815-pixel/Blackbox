@@ -51,7 +51,7 @@ SEMCONV = export_jsonl.SEMCONV
 SEMCONV_COMMIT = export_jsonl.SEMCONV_COMMIT
 
 SCOPE_NAME = "blackbox"
-VERSION = "0.1.0.dev0"
+VERSION = "0.1.0"
 
 #: OTLP's `SpanKind`: 0 unspecified, 1 internal, 2 server, 3 client, 4 producer, 5 consumer.
 INTERNAL, CLIENT = 1, 3

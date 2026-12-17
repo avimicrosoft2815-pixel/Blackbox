@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "blackbox-recorder"
-version = "0.1.0.dev0"
+version = "0.1.0"
 description = "Local-first flight recorder for LLM-calling programs: crash-durable event tape, portable capsules, no account, no server."
 readme = "README.md"
 requires-python = ">=3.11"
@@ -32,6 +32,12 @@ capture = ["httpx==0.28.1"]
 # P3-05c's seam patches the SDKs' own methods, so its tests need the real libraries: a fixture that imitates an SDK
 # can only prove the seam agrees with my idea of the SDK. Kept out of `dev` and out of the runtime dependencies.
 capture-sdks = ["openai==3.51.0", "anthropic==2.8.0"]
+# The desktop window (`blackbox desktop`). `blackbox ui/desktop.py`, `docs/desktop.md` and the `--selftest` message
+# all tell the user to `pip install "blackbox-recorder[desktop]"`; until 0.1.0 that extra was named in prose and
+# never declared, so pip answered "WARNING: blackbox-recorder does not provide the extra 'desktop'" and installed
+# nothing for the window. WebView2 on Windows and Cocoa on macOS need no distribution package; on Linux GTK is a
+# distribution package and `docs/desktop.md` says so.
+desktop = ["pywebview==6.2.1"]
 
 [project.scripts]
 # `pip install -e .` must produce the command the docs tell people to run. It did not: every step of the quickstart,

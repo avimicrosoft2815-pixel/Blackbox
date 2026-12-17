@@ -315,7 +315,7 @@ correctness. `tests/test_index_rebuild.py` (9 tests) asserts the same equality i
 could have been false: an unchanged corpus rebuilt twice, a new capsule changing only its own rows, and two tapes of one
 run producing one run row and two artifacts.
 
-Suite: **Total: 1606 tests** — 1604 pass here and 2 are skipped on POSIX by name
+Suite: **Total: 1613 tests** — 1611 pass here and 2 are skipped on POSIX by name
 (`test_an_open_view_blocks_the_unlink_only_on_windows`: POSIX permits unlinking a file another fd still holds, so the
 open-view case exists only on Windows; and `test_on_windows_no_broad_principal_has_access`: mode bits are not access on
 Windows and `icacls` does not exist here). Measured on this machine on 2026-11-20, after the recovery-lock, stall-dump and killed-curl changes: **1 588 collected, 0 failed,
@@ -445,8 +445,10 @@ the child after a fixed half-second and the child had not sent a request yet, so
 survived*. That was the test's race, not the product's — the kill now fires when the origin's own chunk tally says the
 stream is moving (defect 115).
 
-**What did not change, and is still labelled below:** no gate is signed, the window has not been seen on a real desktop, no
-Windows installer exists, `run -- claude` with a kill is not run, and the bench-box rows still need a quiet host.
+**What did not change, and is still labelled below:** no gate is signed, the window has not been seen on a real desktop,
+`run -- claude` with a kill is not run, and the bench-box rows still need a quiet host. Since 2026-12-17 `v0.1.0` is a
+tagged GitHub Release with a wheel, sdist, `.deb` and Windows installer (`docs/RELEASE-NOTES-0.1.0.md`) — the 2026-11-20
+line above that says no Windows installer existed is that day's state, not this one.
 
 ## Fulfilled (test exists, ran, passed / number measured)
 
@@ -561,7 +563,7 @@ Windows installer exists, `run -- claude` with a kill is not run, and the bench-
 | Blinded diagnosis benchmark | requires humans | Prepared: `docs/benchmarks/diagnosis.md` holds the checklist and the capsule set is reproducible with `blackbox recover`. Needs a second and third person. |
 | S17 sparse-control run under `sudo` | requires humans | `tools/s17_control.sh` builds the 2 MiB tmpfs control and prints the signal; no superuser here. |
 | Real-provider capture (day-14 rule) | not testable here | No provider keys in the environment; the gate is the mock provider, as the plan allows. |
-| Licence decision, release tag, merge to `main` | requires humans | `release.yml` is prepared and **not** triggered; no tag, no `LICENSE`, no licence field. |
+| Licence decision, release tag, merge to `main` | requires humans | the licence is Apache-2.0 (`LICENSE` in the tree) and `v0.1.0` is a GitHub Release (`docs/RELEASE-NOTES-0.1.0.md`); the owner has not merged this branch to `main` or published to a package index, and the PyPI name `blackbox-recorder` belongs to another project. |
 | P10, P12 | blocked (not started by design) | P10 starts only after every v1.0 gate is green; P12 never without instruction. |
 
 ## The desktop app (2026-11-19)

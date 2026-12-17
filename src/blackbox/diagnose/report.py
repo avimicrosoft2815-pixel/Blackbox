@@ -31,7 +31,7 @@ from blackbox.diagnose.findings import Finding as _Finding
 from blackbox.diagnose.findings import findings as compute_findings
 from blackbox.patterns import PATTERNS
 
-VERSION = "0.1.0.dev0"
+VERSION = "0.1.0"
 #: Findings whose subject is a *cause* of an interruption. Everything else is an observation about the record, and the
 #: brief files it as exactly that — a brief that lists "two identifiers name this run" under "Likely cause" teaches its
 #: reader to patch an id scheme in response to a crash.

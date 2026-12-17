@@ -1,8 +1,13 @@
 # Release candidate — what was built, what was measured today, and what is still somebody else's to do
 
-**Verdict: internal preview, not a release candidate.** The product is `0.1.0.dev0`, no tag, no published package, and no
-gate signed by an independent reviewer. What follows is the evidence-backed split the release checklist asks for, written
-on 2026-11-20 from this checkout (`arena/86af3334-blackbox`, cut from `03c781a`, the merge of PR #21) at `133b0c3`, whose
+**Verdict (2026-12-17): the 0.1.0 artefacts are published on GitHub Releases; the release gate is still unsigned.**
+`v0.1.0` is tagged and its wheel, source distribution, Linux `.deb` and Windows installer are on the release page with
+`SHA256SUMS` (`docs/RELEASE-NOTES-0.1.0.md` records what was run against them on 2026-12-17). Nothing is on PyPI: the
+`blackbox-recorder` name there is another project. No gate is signed by an independent reviewer, the window has not been
+opened on a real desktop, and the Windows installer is unsigned — so this is a published release, not a release-ready
+gate. The snapshot that follows was written on 2026-11-20 when the version was `0.1.0.dev0` and nothing was tagged; its
+evidence still stands, its version string and "nothing published" rows are superseded by `docs/RELEASE-NOTES-0.1.0.md`.
+It was written from `arena/86af3334-blackbox` (cut from `03c781a`, the merge of PR #21) at `133b0c3`, whose
 CI run `44809947917` is green on all eleven suite cells — three operating systems × three Pythons, macOS included — plus
 `docs` and `go-reader`.
 

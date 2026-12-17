@@ -1,7 +1,7 @@
 # Stage a self-contained Windows install tree for the Inno Setup definition beside this file.
 #
 #   powershell -ExecutionPolicy Bypass -File tools\package\windows\build_windows.ps1
-#   iscc tools\package\windows\blackbox.iss /DAppVersion=0.1.0.dev0
+#   iscc tools\package\windows\blackbox.iss /DAppVersion=0.1.0
 #
 # Run this ON A WINDOWS MACHINE. It downloads the Windows embeddable Python (3.11, from python.org) and the package's
 # wheels into `win64\`, so the installer needs no Python on the user's machine and no network at install time.

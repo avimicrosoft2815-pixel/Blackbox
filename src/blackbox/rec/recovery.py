@@ -851,7 +851,7 @@ class Recovery:
         manifest = {
             "capsule_id": self.capsule_id,
             "created_ns": 0,                      # fixed: the capsule must be byte-identical across recoveries
-            "tool": {"name": "blackbox", "version": "0.1.0.dev0", "git": ""},
+            "tool": {"name": "blackbox", "version": "0.1.0", "git": ""},
             "run": {"run_id": self.run_id, "status": self.result.run_status,
                     "status_cause": self.result.status_cause,
                     "durability_class": "F1",
@@ -915,7 +915,7 @@ class Recovery:
         for part_name, part_bytes in derived.items():
             entries[part_name] = part_bytes
         manifest["derived_parts"] = [{"name": part_name, "sha256": hashlib.sha256(part_bytes).hexdigest(),
-                                      "generator": "blackbox 0.1.0.dev0"}
+                                      "generator": "blackbox 0.1.0"}
                                      for part_name, part_bytes in sorted(derived.items())]
         input_hash = _hash(*(f"{k}:{blake2b(v).hex()}" for k, v in sorted(entries.items())))
         if self._skip("SEALED", input_hash):

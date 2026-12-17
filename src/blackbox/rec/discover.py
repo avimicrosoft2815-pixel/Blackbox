@@ -107,6 +107,43 @@ def discover(data_dir: str) -> list[TapeEntry]:
     return entries
 
 
+def tape_is_live(tape_dir: str) -> tuple[bool, int | None]:
+    """`(live, pid)` for one tape: is the process that wrote it still alive on this boot?
+
+    The `meta` page carries the writer's pid and the hash of the boot id, and those are the two facts a reader has
+    without a lease file. A pid equal to this process is never reported live (the caller is inspecting its own tape),
+    a different boot is never live, and when the pid cannot be probed the answer is `True` — "cannot tell" is not a
+    reason to seal a tape a writer may still be appending to. `--force` is the escape hatch in `blackbox recover`.
+    """
+    from blackbox.codec import ids
+    from blackbox.platform import current as plat_current
+
+    try:
+        with open(os.path.join(tape_dir, "meta"), "rb") as fh:
+            meta = meta_mod.decode(fh.read(C.META_BYTES))
+    except Exception:
+        return False, None
+    pid = int(meta.get("pid") or 0)
+    # A sealed active segment is the one unambiguous sign that the writer closed the tape: a writer that is gone
+    # (cleanly or not) cannot be appending to it, whatever its pid says. That is also what lets a tape written by a
+    # long-lived process that has already shut its recorder down be recovered while that process is still running.
+    try:
+        head = head_mod.read_best(os.path.join(tape_dir, "head"))
+        if head is not None and os.path.exists(segments.seal_path(tape_dir, head.active_segment)):
+            return False, pid or None
+    except Exception:
+        pass
+    if pid <= 0 or pid == os.getpid():
+        return False, pid or None
+    current_boot = ids.boot_id_hash()
+    if current_boot != b"\x00" * 8 and meta.get("boot_id_hash") != current_boot:
+        return False, pid
+    try:
+        return bool(plat_current().pid_alive(pid)), pid
+    except Exception:
+        return True, pid
+
+
 def partial_artifacts(data_dir: str) -> list[str]:
     """`.partial` capsules and orphaned `.tmp` blobs/segs worth deleting or resuming (P2-06 input)."""
     out: list[str] = []

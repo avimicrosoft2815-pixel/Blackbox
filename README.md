@@ -11,23 +11,42 @@ macOS is *unmeasured* here, not passing.
 
 ## Install
 
-**The desktop app** (Debian/Ubuntu, and the `.deb` is built and tested by `tests/test_desktop_package.py`):
+**The published release is 0.1.0 on the [GitHub Releases page](https://github.com/avimicrosoft2815-pixel/Blackbox/releases/tag/v0.1.0)** — the wheel, the source distribution, the
+Linux `.deb` and the Windows installer, with `SHA256SUMS`. It is **not on PyPI**: the name `blackbox-recorder` there
+belongs to a different project, so a bare `pip install blackbox-recorder` installs that one and not this one. The
+release notes are in [`docs/RELEASE-NOTES-0.1.0.md`](docs/RELEASE-NOTES-0.1.0.md).
+
+**The library / CLI on any OS**, Python 3.11+ and nothing else at runtime — install the release wheel by URL:
 
 ```console
-$ sudo apt install ./blackbox_0.1.0.dev0_amd64.deb     # builds with: tools/package/linux/build_deb.sh
-$ blackbox desktop                                     # the viewer, in a window of its own
+$ python3 -m venv .venv
+$ .venv/bin/pip install "https://github.com/avimicrosoft2815-pixel/Blackbox/releases/download/v0.1.0/blackbox_recorder-0.1.0-py3-none-any.whl"
+$ .venv/bin/blackbox --version
+blackbox 0.1.0 (format v2)
 ```
 
-Windows has an installer definition and no built installer yet; macOS is experimental. `docs/desktop.md` is the platform
-matrix — which rows have actually been run, and which are honest blanks.
+Add `[desktop]` to that requirement (`"blackbox-recorder[desktop] @ https://github.com/avimicrosoft2815-pixel/Blackbox/releases/download/v0.1.0/blackbox_recorder-0.1.0-py3-none-any.whl"`) for the window's Python half; on
+Debian/Ubuntu the window also needs `sudo apt install -y python3-gi gir1.2-webkit2-4.1`.
 
-**The library / CLI**, Python 3.11+ and nothing else at runtime. From a checkout:
+**The desktop app on Debian/Ubuntu** — download the `.deb` from the release page, or build it with
+`tools/package/linux/build_deb.sh`:
+
+```console
+$ sudo apt install ./blackbox-recorder_0.1.0_amd64.deb     # the package is named blackbox-recorder: Debian's `blackbox` is an X11 window manager
+$ blackbox desktop                                         # the viewer, in a window of its own
+```
+
+**Windows 10/11 (x64)** — download `BlackBox-Setup-0.1.0.exe` from the release page and run it. It installs for the
+current user only and is **unsigned**, so SmartScreen will warn. macOS is experimental and wheel-only. `docs/desktop.md`
+is the platform matrix — which rows have actually been run, and which are honest blanks.
+
+**From a checkout** (development):
 
 ```console
 $ python3 -m venv .venv
 $ .venv/bin/pip install -e .
 $ .venv/bin/blackbox --version
-blackbox 0.1.0.dev0 (format v2)
+blackbox 0.1.0 (format v2)
 ```
 
 Offline machines need `wheel` available too: `pip install -e . --no-build-isolation` otherwise stops with
@@ -142,5 +161,4 @@ Data lives where you ran the app (`./tape/`, `./capsules/`); `--data-dir` puts i
 
 ## Licence
 
-`pyproject.toml` declares Apache-2.0, but the repository has **no `LICENSE` file** — the metadata and the tree disagree,
-and the owner has to settle it. Until then, ask before redistributing.
+Apache-2.0. `pyproject.toml` declares it and [`LICENSE`](LICENSE) is the license text in the tree.

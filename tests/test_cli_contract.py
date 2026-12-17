@@ -121,6 +121,9 @@ def test_the_documented_exit_codes_are_the_ones_a_failure_returns(tmp_path: Path
         "ls": (["ls", "--data", missing], 0),          # documented as 0: an empty listing is an answer
         "hook": (["hook", "status"], 2),               # documented as 2: no adapter chosen
         "run": (["run"], 2),                           # documented as 2: a command is required
+        "proxy": (["proxy", "--upstream", "no-equals-sign"], 10),   # documented as 10: the upstream table was refused
+        "recover": (["recover", "--data", missing], 2),            # documented as 2: the data dir is not a directory
+        "mcp": (["mcp", "--data-dir", missing], 2),                # documented as 2: the data dir is not a directory
     }
     found = {}
     for command, (argv, want) in cases.items():

@@ -49,7 +49,7 @@ def _manifest(w: TapeWriter, bodies: dict[str, bytes]) -> dict:
     return {
         "capsule_id": "c_test_0001",
         "created_ns": 0,
-        "tool": {"name": "blackbox", "version": "0.1.0.dev0", "git": "test"},
+        "tool": {"name": "blackbox", "version": "0.1.0", "git": "test"},
         "run": {"run_id": "r_test", "status": "recovered", "completeness": "full"},
         "capture": {"coverage": "FULL", "providers": []},
         "redaction": {"profile_id": "none", "content_mode": "full"},
@@ -70,7 +70,7 @@ def _complete(manifest: dict) -> dict:
     base = {
         "capsule_id": "c_test_0001",
         "created_ns": 0,
-        "tool": {"name": "blackbox", "version": "0.1.0.dev0", "git": "test"},
+        "tool": {"name": "blackbox", "version": "0.1.0", "git": "test"},
         "run": {"run_id": "r_test", "status": "recovered"},
         "capture": {"coverage": "FULL", "providers": []},
         "redaction": {"profile_id": "none", "content_mode": "full"},
