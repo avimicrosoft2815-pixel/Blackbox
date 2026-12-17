@@ -111,7 +111,7 @@ def _tiles(found: library_mod.Library) -> str:
     return f'<section class="tiles" aria-label="What is recorded">{cells}</section>'
 
 
-def _search(found: library_mod.Library) -> str:
+def _search(found: library_mod.Library, token: str) -> str:
     statuses = "".join(
         f'<option value="{html.escape(name)}"{" selected" if name == found.status else ""}>'
         f'{html.escape(name)} ({count})</option>'
@@ -123,7 +123,7 @@ def _search(found: library_mod.Library) -> str:
   <h2>Find a run</h2>
   <p class="lede">Search matches the run, the capsule, the provider, the model and the status. Everything here is read
   from this machine's capsules; nothing is sent anywhere.</p>
-  <form class="search" method="get" action="library">
+  <form class="search" method="get" action="/{token}/library">
     <label>search <input type="search" name="q" value="{html.escape(found.query)}" placeholder="run id, provider, model, status" autofocus></label>
     <label>status <select name="status"><option value="">any ({len(found.statuses)} kinds)</option>{statuses}</select></label>
     <label>sort <select name="sort">{sorts}</select></label>
@@ -145,7 +145,7 @@ def _rows(found: library_mod.Library, token: str) -> str:
     body = []
     for row in found.rows:
         title = html.escape(str(row.capsule_id or row.name))
-        href = "" if not row.readable else f"{token}/run/{html.escape(row.name)}"
+        href = "" if not row.readable else f"/{token}/run/{html.escape(row.name)}"
         name = f'<a class="run" href="{href}">{title}</a>' if href else f'<span class="run">{title}</span>'
         # The file name is what a row is addressed by, and two files can hold one capsule: it belongs in the row.
         sub = html.escape(f"{row.run_id or 'no run id'} · {row.name}")
@@ -179,8 +179,8 @@ def _pager(found: library_mod.Library) -> str:
     def link(label: str, offset: int, disabled: bool) -> str:
         query = f"q={html.escape(found.query)}&status={html.escape(found.status)}&sort={found.sort}&offset={offset}"
         if disabled:
-            return f'<a href="library?{query}" aria-disabled="true">{label}</a>'
-        return f'<a href="library?{query}">{label}</a>'
+            return f'<a href="/{token}/library?{query}" aria-disabled="true">{label}</a>'
+        return f'<a href="/{token}/library?{query}">{label}</a>'
     previous = link("← newer" if found.sort == "newest" else "← previous", max(0, found.offset - found.limit),
                     found.offset == 0)
     following = link("older →" if found.sort == "newest" else "next →", found.offset + found.limit,
@@ -198,10 +198,10 @@ def library_page(data_dir: str, token: str, query: dict[str, list[str]]) -> str:
                              limit=int(first("limit", "25") or 25), offset=int(first("offset", "0") or 0))
     page = _inline(_static("library.html"))
     replacements = {
-        "<!--BBX_ONBOARDING-->": f"{token}/onboarding",
-        "<!--BBX_REPAIR-->": f"{token}/repair",
+        "<!--BBX_ONBOARDING-->": f"/{token}/onboarding",
+        "<!--BBX_REPAIR-->": f"/{token}/repair",
         "<!--BBX_TILES-->": _tiles(found),
-        "<!--BBX_SEARCH-->": _search(found),
+        "<!--BBX_SEARCH-->": _search(found, token),
         "<!--BBX_ROWS-->": _rows(found, token),
         "<!--BBX_PAGER-->": _pager(found),
     }
@@ -228,7 +228,7 @@ def onboarding_page(data_dir: str, token: str) -> str:
     not_captured = "".join(f"<li>{html.escape(item)}</li>" for item in report["not_captured"])
     counts = report["counts"]
     replacements = {
-        "<!--BBX_LIBRARY-->": f"{token}/library",
+        "<!--BBX_LIBRARY-->": f"/{token}/library",
         "<!--BBX_VERDICT-->": (
             f'<section class="panel"><p class="verdict {html.escape(report["state"])}">{html.escape(report["summary"])}</p>'
             f'<p class="lede">{counts.get("ok", 0)} ok · {counts.get("action", 0)} to do · '
@@ -249,10 +249,10 @@ def onboarding_page(data_dir: str, token: str) -> str:
 
 # ── one run: the existing viewer, with the four things a person does next ───
 BACK_BAR = ('<div class="runbar">'
-            '<a class="navlink" href="{token}/library">← recorded runs</a>'
-            '<a class="navlink" href="{token}/verify/{name}">Check this capsule</a>'
-            '<a class="navlink" href="{token}/diagnose/{name}">Diagnose</a>'
-            '<a class="navlink" href="{token}/repair">Repair a failed run</a>'
+            '<a class="navlink" href="/{token}/library">← recorded runs</a>'
+            '<a class="navlink" href="/{token}/verify/{name}">Check this capsule</a>'
+            '<a class="navlink" href="/{token}/diagnose/{name}">Diagnose</a>'
+            '<a class="navlink" href="/{token}/repair">Repair a failed run</a>'
             '</div>')
 
 
@@ -278,9 +278,9 @@ def _shell(template: str, *, title: str, subtitle: str, token: str, body: str, f
     replacements = {
         "<!--BBX_TITLE-->": html.escape(title),
         "<!--BBX_SUBTITLE-->": html.escape(subtitle),
-        "<!--BBX_LIBRARY-->": f"{token}/library",
-        "<!--BBX_ONBOARDING-->": f"{token}/onboarding",
-        "<!--BBX_RUN-->": f"{token}/{run}" if run else f"{token}/library",
+        "<!--BBX_LIBRARY-->": f"/{token}/library",
+        "<!--BBX_ONBOARDING-->": f"/{token}/onboarding",
+        "<!--BBX_RUN-->": f"/{token}/{run}" if run else f"/{token}/library",
         "<!--BBX_BODY-->": body,
         "<!--BBX_FOOTER-->": footer,
     }
@@ -368,8 +368,8 @@ def diagnose_page(data_dir: str, token: str, name: str, *, single: str | None = 
             f'The app does not send it anywhere: copy it if you want to use it.</p>'
             f'<pre class="pane">{html.escape(view.brief)}</pre>'
             f'<p class="lede">Saving it is your decision and your file:'
-            f' <a class="navlink" href="{token}/export/{html.escape(name)}/brief">save the brief</a>'
-            f' <a class="navlink" href="{token}/export/{html.escape(name)}/report">save the report</a></p></section>')
+            f' <a class="navlink" href="/{token}/export/{html.escape(name)}/brief">save the brief</a>'
+            f' <a class="navlink" href="/{token}/export/{html.escape(name)}/report">save the report</a></p></section>')
     return _shell("inspect.html", title=f"diagnose · {name}", subtitle="diagnosis · read-only",
                   token=token, body=body, run=f"run/{html.escape(name)}",
                   footer="Nothing here contacts another program or another machine, and the brief stays on this "
@@ -381,7 +381,7 @@ REPAIR_FORM = """<section class="panel">
   <p class="lede">A proposal is a JSON file someone (often an assistant) wrote. It is a suggestion: this page shows you
   exactly what it would change, and it changes nothing until you approve it below. The repository is the directory the
   proposal's paths are relative to.</p>
-  <form class="search" method="get" action="repair">
+  <form class="search" method="get" action="/{token}/repair">
     <label>proposal file <input type="text" name="proposal" value="{proposal}" placeholder="/path/to/proposal.json"
       style="min-width:340px"></label>
     <label>repository <input type="text" name="repo" value="{repo}" placeholder="/path/to/your/repo"
@@ -397,7 +397,7 @@ def repair_page(token: str, query: dict[str, list[str]]) -> str:
 
     proposal = (query.get("proposal") or [""])[0]
     repo = (query.get("repo") or [""])[0]
-    body = REPAIR_FORM.format(proposal=html.escape(proposal), repo=html.escape(repo))
+    body = REPAIR_FORM.format(proposal=html.escape(proposal), repo=html.escape(repo), token=token)
     footer = ("A preview loads the proposal and reads the files it names. Nothing is written by this page load.")
     if not proposal or not repo:
         body += ('<section class="panel"><h2>Nothing loaded yet</h2>'
@@ -448,7 +448,7 @@ def repair_page(token: str, query: dict[str, list[str]]) -> str:
         f'{html.escape(view.hint)}</strong>. Type those eight characters below. If any file changed since this sheet '
         f'was drawn, the token no longer matches and the apply refuses instead of overwriting work you have not seen.'
         f'</p>'
-        f'<form method="post" action="repair/apply">'
+        f'<form method="post" action="/{token}/repair/apply">'
         f'<input type="hidden" name="csrf" value="{token}">'
         f'<input type="hidden" name="proposal" value="{html.escape(proposal)}">'
         f'<input type="hidden" name="repo" value="{html.escape(repo)}">'
@@ -459,7 +459,7 @@ def repair_page(token: str, query: dict[str, list[str]]) -> str:
         f'<button type="submit">Apply exactly this</button></form>'
         f'<p class="lede">Or run the tests that would show whether it worked — this <strong>executes commands</strong> '
         f'in the repository, so it is a separate button and a separate decision.</p>'
-        f'<form method="post" action="repair/tests">'
+        f'<form method="post" action="/{token}/repair/tests">'
         f'<input type="hidden" name="csrf" value="{token}">'
         f'<input type="hidden" name="repo" value="{html.escape(repo)}">'
         + "".join(f'<input type="hidden" name="command" value="{html.escape(test)}">' for test in view.tests)
@@ -491,7 +491,7 @@ RESULTS_MAX = 32
 
 def _result_page(token: str, kind: str, payload: dict[str, Any]) -> str:
     """Render the outcome of an apply or a test run, in the same voices the CLI uses."""
-    back = f'<p><a class="navlink" href="{token}/library">← recorded runs</a></p>'
+    back = f'<p><a class="navlink" href="/{token}/library">← recorded runs</a></p>'
     if payload.get("refused"):
         body = (f'<section class="panel danger"><h2>Refused — nothing changed</h2>'
                 f'<p class="lede">{html.escape(str(payload["refused"]))}</p>{back}</section>')
@@ -593,8 +593,8 @@ class _Handler(BaseHTTPRequestHandler):
             return
         if page is None:
             self._send(404, "text/html; charset=utf-8",
-                       _inline(_static("library.html")).replace("<!--BBX_ONBOARDING-->", f"{token}/onboarding")
-                       .replace("<!--BBX_REPAIR-->", f"{token}/repair")
+                       _inline(_static("library.html")).replace("<!--BBX_ONBOARDING-->", f"/{token}/onboarding")
+                       .replace("<!--BBX_REPAIR-->", f"/{token}/repair")
                        .replace("<!--BBX_TILES-->", "")
                        .replace("<!--BBX_SEARCH-->", "")
                        .replace("<!--BBX_ROWS-->", '<section class="panel empty"><h2>No such run</h2>'
