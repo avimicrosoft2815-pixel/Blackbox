@@ -17,7 +17,7 @@ and macOS is experimental.
 | `blackbox_recorder-0.1.0.tar.gz` | the source distribution | `pip install` the URL below |
 | `blackbox-recorder_0.1.0_amd64.deb` | Debian/Ubuntu desktop app: `/usr/bin/blackbox`, the window, a `.desktop` entry, the icon, the `.bbx` MIME type | `sudo apt install ./blackbox-recorder_0.1.0_amd64.deb` |
 | `BlackBox-Setup-0.1.0.exe` | Windows 10/11 x64 installer, built on a Windows runner by the `package-windows` workflow (**unsigned**), 12.4 MiB | run it; SmartScreen will warn because there is no signature |
-| `SHA256SUMS` | checksums of the wheel, the sdist and the `.deb` (the installer is attached afterwards by the Windows job; its sha256 is in the line at the foot of these notes and in the release's asset list) | `sha256sum -c SHA256SUMS` |
+| `SHA256SUMS` | checksums of the wheel, the sdist and the `.deb` — the three files the `release` job attaches; the installer is attached afterwards by the Windows job and its sha256 is GitHub's own `digest` for that asset | `sha256sum -c SHA256SUMS` |
 
 The `.deb` is named `blackbox-recorder` because Debian already has a package named `blackbox` (an X11 window manager)
 that owns `/usr/bin/blackbox`; installing under that name would collide with it. The installed command is still
@@ -70,8 +70,8 @@ unsigned: SmartScreen will show a warning.
 | a run, `ls`, `verify`, `diagnose`, `view` from the installed wheel | the same sandbox, `/tmp/smoke` | run exit 0, capsule recovered, `verify` exit 0 (5 ok, 1 declared), diagnosis written, 49 891-byte offline page with no `http://` in it |
 | the `.deb` builds with `tools/package/linux/build_deb.sh`, extracts with `dpkg-deb -x`, and `usr/bin/blackbox --version` / `status` run from the extracted tree | the same sandbox + `tests/test_desktop_package.py` | 387 entries, 1.1 MiB; launcher works from the extracted tree |
 | the full test suite (`pytest tests`, 1 613 tests) | the same sandbox, 2026-12-17 | green except the three environment-limited checks (shallow-clone ancestry, a pinned trunk sha, commit-message scan) |
-| the Windows installer is built, installed, installed again over itself, uninstalled, and recordings survive | GitHub Actions `package-windows` workflow, run [`50048881328`](https://github.com/avimicrosoft2815-pixel/Blackbox/actions/runs/50048881328), `windows-latest` | **green**: staged tree, `--version`, `doctor --json`, a real recording run, installer compile, silent install, installed tree run, second install over the first, uninstall, recordings kept; the run attached `BlackBox-Setup-0.1.0.exe` (12.4 MiB, sha256 `7f027f67e92084919c006c9b6c7822982a233068170f3207f6f095e3b5ab4fec`) to this release. It proves the unattended path only |
-| the gateway image builds and pushes to GHCR | GitHub Actions `release` workflow, run [`50048881372`](https://github.com/avimicrosoft2815-pixel/Blackbox/actions/runs/50048881372), `ubuntu-latest` | **green**: `ghcr.io/avimicrosoft2815-pixel/blackbox:0.1.0` and `:latest` pushed. The Dockerfile was never built on this sandbox (no container engine); this CI run is its first build |
+| the Windows installer is built, installed, installed again over itself, uninstalled, and recordings survive | GitHub Actions `package-windows` workflow, the run on the `v0.1.0` tag ([workflow runs](https://github.com/avimicrosoft2815-pixel/Blackbox/actions/workflows/package-windows.yml)), `windows-latest` | **green**: staged tree, `--version`, `doctor --json`, a real recording run, installer compile, silent install, installed tree run, second install over the first, uninstall, recordings kept; the run attached `BlackBox-Setup-0.1.0.exe` (about 12.4 MiB) to this release. It proves the unattended path only. The installer is rebuilt on every run, so its sha256 is the release asset's own `digest` in GitHub's asset list, not a fixed number in this file |
+| the gateway image builds and pushes to GHCR | GitHub Actions `release` workflow, the `image` job of the run on the `v0.1.0` tag ([workflow runs](https://github.com/avimicrosoft2815-pixel/Blackbox/actions/workflows/release.yml)), `ubuntu-latest` | **green**: `ghcr.io/avimicrosoft2815-pixel/blackbox:0.1.0` and `:latest` pushed. The Dockerfile was never built on this sandbox (no container engine); that CI run is its first build |
 | the MCP endpoint (`blackbox mcp`) against a real HTTP client over loopback, 13 checks | `examples/verify/test_mcp_chatgpt.py` in the build sandbox | 13 passed; a live ChatGPT account calling it through a tunnel is unmeasured |
 
 ## What this release is not
@@ -98,7 +98,3 @@ unsigned: SmartScreen will show a warning.
 * [`docs/deploy.md`](deploy.md) — a process, a gateway under a supervisor, a container, serverless.
 * [`docs/limitations.md`](limitations.md) — what this build does not do, and how you can tell.
 * [`LICENSE`](../LICENSE) — Apache-2.0.
-
----
-
-`BlackBox-Setup-0.1.0.exe` — sha256 `7f027f67e92084919c006c9b6c7822982a233068170f3207f6f095e3b5ab4fec`, 12 999 061 bytes.
