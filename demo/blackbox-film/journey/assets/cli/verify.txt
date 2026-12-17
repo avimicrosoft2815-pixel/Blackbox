@@ -1,0 +1,8 @@
+data/capsules/c_725da99a4c39a419.bbx
+  ok   integrity
+  ok   chain_root
+  ok   derived_parts
+  ok   capture_seam
+  ---- capture_vantage  a capsule carries no meta page: the vantage is declared and cannot be recomputed here, so it is printed as unverified rather than counted as a pass
+  ok   links_summary
+blackbox verify: 1 capsule(s) verified; 1 check(s) declared, not checkable from a capsule

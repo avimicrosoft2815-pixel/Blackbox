@@ -1,0 +1,189 @@
+{
+  "schema": "blackbox.diagnosis/1",
+  "generated_at": "2026-12-17T14:44:15Z",
+  "generator": "blackbox-diagnose/0.1.0",
+  "read_only": true,
+  "capsule": {
+    "path": "data/capsules/c_725da99a4c39a419.bbx",
+    "capsule_id": "c_725da99a4c39a419",
+    "root_ok": true,
+    "problems": [],
+    "events_seen": 18,
+    "bounded": false
+  },
+  "run": {
+    "run_id": "r_33a2570d92e3e32c",
+    "capsule_run_id": "r_33a2570d92e3e32c",
+    "status": "recovered",
+    "status_cause": "PROCESS_DEATH",
+    "completeness": "full",
+    "truncated_tail": false,
+    "lost_from_seq": null,
+    "durability_class": "F1",
+    "reached_run_end": true
+  },
+  "capture": {
+    "content_mode": "hash",
+    "masks": 0,
+    "coverage": "FULL",
+    "seams": [],
+    "gaps": []
+  },
+  "nodes": [],
+  "observed": [
+    "18 frame(s) decoded from capsule c_725da99a4c39a419",
+    "run id named by the tape: r_33a2570d92e3e32c",
+    "the run reached its end boundary (seq 16 RUN_END, exit_code=3)",
+    "manifest run.status is recovered (PROCESS_DEATH)"
+  ],
+  "missing": [],
+  "cannot_know": [
+    "content is stored as keyed or unkeyed hashes: prompt and response text cannot be recovered from this capsule, and no claim here is about their wording"
+  ],
+  "findings": [
+    {
+      "id": "node-outcome-error-16384",
+      "verdict": "observed",
+      "confidence": "high",
+      "title": "the step 'POST /v1/chat/completions' ended with an error",
+      "basis": "seq 13 NODE_CLOSE (node 16384) closes node 16384 with `outcome: error` and records: INTERRUPTED_UPSTREAM: client received 776 B, proxy received 776 B from the upstream; the upstream closed before a terminal event while the client was still connected; the client received a truncated s",
+      "evidence": [
+        "seq 13 NODE_CLOSE (node 16384)",
+        "seq 3 NODE_OPEN (node 16384)"
+      ],
+      "alternatives": [
+        "the application raised and the node's own close recorded it: the error text is the application's",
+        "a recorder error closed the node early; the exception frame, when there is one, distinguishes them"
+      ],
+      "checks": [
+        "read the application's handler for this step: the tape says the step failed, not why the code chose to",
+        "if a model call inside this node failed first, that finding is the cause and this one is its shape"
+      ]
+    },
+    {
+      "id": "provider-error-16384",
+      "verdict": "observed",
+      "confidence": "high",
+      "title": "the provider returned an error at node 16384",
+      "basis": "seq 11 MODEL_ERROR (node 16384) is a MODEL_ERROR frame (INTERRUPTED_UPSTREAM: client received 776 B, proxy received 776 B from the upstream; the upstream closed before a terminal event while the client was still connected; the client received a truncated stream); it is the terminal frame for this node, so the tape is not missing an ending for it.",
+      "evidence": [
+        "seq 11 MODEL_ERROR (node 16384)",
+        "seq 5 MODEL_REQUEST (node 16384)"
+      ],
+      "alternatives": [],
+      "checks": [
+        "compare the error's timing with the retry policy: a retry that succeeded appears as a second MODEL_REQUEST under the same or a later node"
+      ]
+    }
+  ],
+  "timeline": [
+    {
+      "seq": 1,
+      "kind": "RUN_START",
+      "node": 0,
+      "note": "run_id=r_33a2570d92e3e32c"
+    },
+    {
+      "seq": 2,
+      "kind": "CHAIN",
+      "node": 0,
+      "note": ""
+    },
+    {
+      "seq": 3,
+      "kind": "NODE_OPEN",
+      "node": 16384,
+      "note": "name=POST /v1/chat/completions; kind=proxy_call"
+    },
+    {
+      "seq": 4,
+      "kind": "CHAIN",
+      "node": 0,
+      "note": ""
+    },
+    {
+      "seq": 5,
+      "kind": "MODEL_REQUEST",
+      "node": 16384,
+      "note": "provider=openai; model=None; path=/v1/chat/completions; stream=True; partial=False; capture_seam=None"
+    },
+    {
+      "seq": 6,
+      "kind": "CHAIN",
+      "node": 0,
+      "note": ""
+    },
+    {
+      "seq": 7,
+      "kind": "MODEL_CHUNK",
+      "node": 16384,
+      "note": "92 B"
+    },
+    {
+      "seq": 8,
+      "kind": "CHAIN",
+      "node": 0,
+      "note": ""
+    },
+    {
+      "seq": 9,
+      "kind": "MODEL_CHUNK",
+      "node": 16384,
+      "note": "92 B"
+    },
+    {
+      "seq": 10,
+      "kind": "CHAIN",
+      "node": 0,
+      "note": ""
+    },
+    {
+      "seq": 11,
+      "kind": "MODEL_ERROR",
+      "node": 16384,
+      "note": "provider=openai; model=None; path=/v1/chat/completions; partial=True; status=200; error=INTERRUPTED_UPSTREAM: client received 776 B, proxy received 776 B from the upstream; the upstream closed before a termin"
+    },
+    {
+      "seq": 12,
+      "kind": "CHAIN",
+      "node": 0,
+      "note": ""
+    },
+    {
+      "seq": 13,
+      "kind": "NODE_CLOSE",
+      "node": 16384,
+      "note": "name=POST /v1/chat/completions; kind=proxy_call; outcome=error; status=200; error=INTERRUPTED_UPSTREAM: client received 776 B, proxy received 776 B from the upstream; the upstream closed before a termin"
+    },
+    {
+      "seq": 14,
+      "kind": "CHAIN",
+      "node": 0,
+      "note": ""
+    },
+    {
+      "seq": 15,
+      "kind": "MARK",
+      "node": 0,
+      "note": "name=proxy_loop"
+    },
+    {
+      "seq": 16,
+      "kind": "RUN_END",
+      "node": 0,
+      "note": "exit_code=3; signaled=None; run_id=r_33a2570d92e3e32c"
+    },
+    {
+      "seq": 17,
+      "kind": "CHAIN",
+      "node": 0,
+      "note": ""
+    },
+    {
+      "seq": 18,
+      "kind": "SEG_END",
+      "node": 0,
+      "note": ""
+    }
+  ]
+}

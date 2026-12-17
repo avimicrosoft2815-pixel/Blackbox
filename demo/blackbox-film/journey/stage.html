@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>BlackBox — the journey</title>
+<style>
+@font-face{font-family:Inter;src:url(./assets/fonts/Inter-Regular.woff2) format("woff2");font-weight:400}
+@font-face{font-family:Inter;src:url(./assets/fonts/Inter-Medium.woff2) format("woff2");font-weight:500}
+@font-face{font-family:Inter;src:url(./assets/fonts/Inter-SemiBold.woff2) format("woff2");font-weight:600}
+@font-face{font-family:Inter;src:url(./assets/fonts/Inter-Bold.woff2) format("woff2");font-weight:700}
+@font-face{font-family:Inter;src:url(./assets/fonts/Inter-ExtraBold.woff2) format("woff2");font-weight:800}
+@font-face{font-family:Inter;src:url(./assets/fonts/Inter-Black.woff2) format("woff2");font-weight:900}
+@font-face{font-family:Mono;src:url(./assets/fonts/JetBrainsMono-Regular.woff2) format("woff2");font-weight:400}
+@font-face{font-family:Mono;src:url(./assets/fonts/JetBrainsMono-Medium.woff2) format("woff2");font-weight:500}
+@font-face{font-family:Mono;src:url(./assets/fonts/JetBrainsMono-Bold.woff2) format("woff2");font-weight:700}
+:root{--gold:#e8c26a;--gold2:#f6dfa4;--ink:#f4f1e8;--mute:#9a978c;--bg:#07080b}
+*{box-sizing:border-box}
+html,body{margin:0;width:3840px;height:2160px;overflow:hidden;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+#stage{position:absolute;left:0;top:0;width:3840px;height:2160px;overflow:hidden}
+canvas#bg{position:absolute;left:0;top:0;width:3840px;height:2160px;z-index:1}
+.vignette{position:absolute;inset:0;z-index:2;background:radial-gradient(ellipse at 50% 42%,rgba(0,0,0,0) 32%,rgba(0,0,0,.5) 80%,rgba(0,0,0,.8) 100%);pointer-events:none}
+.grain{position:absolute;left:0;top:0;width:3840px;height:2160px;z-index:3;opacity:.035;pointer-events:none;image-rendering:pixelated}
+#frame{position:absolute;inset:0;z-index:4;transform-origin:50% 50%}
+
+/* chrome — all 4K */
+.hud{position:absolute;left:0;right:0;top:0;height:200px;padding:80px 200px 0;display:flex;align-items:center;justify-content:space-between;z-index:50;pointer-events:none}
+.brand{display:flex;align-items:center;gap:34px;font-weight:800;letter-spacing:.28em;font-size:56px}
+.mark{width:64px;height:64px;border-radius:16px;background:linear-gradient(140deg,#f6dfa4,#c8922c);box-shadow:0 0 70px rgba(232,194,106,.55)}
+.chip{font-family:Mono;font-weight:500;font-size:42px;color:var(--gold2);border:2px solid var(--line);border-radius:999px;padding:18px 44px;background:rgba(12,14,19,.66)}
+.progress{position:absolute;left:200px;right:200px;bottom:150px;height:8px;background:rgba(255,255,255,.09);border-radius:4px;z-index:52;overflow:hidden}
+.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,#c8922c,#f6dfa4);box-shadow:0 0 26px rgba(232,194,106,.8)}
+.caption{position:absolute;left:0;right:0;bottom:196px;display:flex;justify-content:center;z-index:52;pointer-events:none}
+.caption span{max-width:3200px;text-align:center;font-size:78px;font-weight:500;line-height:1.26;letter-spacing:-.004em;color:#fbf8ee;text-wrap:balance;text-shadow:0 6px 40px rgba(0,0,0,.92),0 2px 4px rgba(0,0,0,.95);padding:20px 52px;background:rgba(4,5,8,.5);border-radius:30px;opacity:0}
+.label{position:absolute;left:200px;bottom:58px;z-index:52;font-family:Mono;font-size:30px;letter-spacing:.05em;color:#8f8c80;opacity:0;white-space:nowrap}
+.scene{position:absolute;inset:0;display:none;transform-origin:50% 50%}
+.scene.on{display:block}
+.dots{display:flex;gap:20px}.dots i{width:34px;height:34px;border-radius:50%;display:block}
+.dots i:nth-child(1){background:#ff5f57}.dots i:nth-child(2){background:#febc2e}.dots i:nth-child(3){background:#28c840}
+.pill{display:inline-block;font-family:Mono;font-size:34px;padding:12px 28px;border-radius:999px;border:2px solid var(--line);color:var(--gold2);background:rgba(232,194,106,.07)}
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="bg" width="3840" height="2160"></canvas>
+  <div class="vignette"></div>
+  <canvas class="grain" id="grain" width="480" height="270"></canvas>
+  <div id="frame"></div>
+  <div class="hud"><div class="brand"><span class="mark"></span><span>BLACKBOX</span></div><div class="chip" id="chip">01 · THE PROBLEM</div></div>
+  <div class="label" id="frameLabel"></div>
+  <div class="caption"><span id="caption"></span></div>
+  <div class="progress"><i id="progressBar"></i></div>
+</div>
+<script type="module" src="./src/stage.js"></script>
+</body>
+</html>

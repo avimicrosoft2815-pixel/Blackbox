@@ -1,0 +1,111 @@
+1
+00:00:00,500 --> 00:00:04,090
+Every app that calls a model fails the same way.
+
+2
+00:00:04,090 --> 00:00:07,606
+The stream stops mid-answer, the logs disagree,
+
+3
+00:00:07,606 --> 00:00:12,500
+and the conversation with the model is already gone.
+
+4
+00:00:13,000 --> 00:00:17,962
+BlackBox is free and open source, and it starts on GitHub.
+
+5
+00:00:17,962 --> 00:00:23,642
+One release — v0.1.0 — with the Debian package, the Windows installer,
+
+6
+00:00:23,642 --> 00:00:28,500
+the Python wheel, the source, and checksums.
+
+7
+00:00:29,000 --> 00:00:34,273
+On Debian or Ubuntu, install the package. On Windows, run the installer —
+
+8
+00:00:34,273 --> 00:00:37,438
+it is unsigned, so SmartScreen will warn.
+
+9
+00:00:37,438 --> 00:00:41,154
+Anywhere else, install the wheel into a virtual environment.
+
+10
+00:00:41,154 --> 00:00:46,000
+Python 3.11 or newer, and nothing else at runtime.
+
+11
+00:00:46,500 --> 00:00:51,872
+Now your own application. It already talks to the model through a base URL.
+
+12
+00:00:51,872 --> 00:00:55,929
+Put one word in front of the command: blackbox run.
+
+13
+00:00:55,929 --> 00:01:02,500
+Nothing in your code changes. The gateway records every model call as it happens.
+
+14
+00:01:02,996 --> 00:01:05,108
+The recorder writes as the call runs,
+
+15
+00:01:05,108 --> 00:01:08,799
+so when the process dies, the run is already on disk.
+
+16
+00:01:08,799 --> 00:01:14,096
+It seals the run into capsules, and a capsule verifies from its own bytes.
+
+17
+00:01:14,096 --> 00:01:21,150
+This is a real incident, recorded here: the stream stops, the app exits with code 3.
+
+18
+00:01:21,632 --> 00:01:26,707
+Open the app and click the run that failed. Every frame of the run is there, in order.
+
+19
+00:01:26,707 --> 00:01:28,483
+Check the capsule yourself.
+
+20
+00:01:28,483 --> 00:01:34,320
+Read the diagnosis: what is observed, what is only possible, and what cannot be known.
+
+21
+00:01:34,320 --> 00:01:40,860
+Then review the proposed fix, approve it with the token, and run the tests you choose.
+
+22
+00:01:41,560 --> 00:01:46,390
+What makes this different from a demo: the record is local and you own it.
+
+23
+00:01:46,390 --> 00:01:51,800
+The checks recompute from the capsule, the diagnosis names its limits,
+
+24
+00:01:51,800 --> 00:01:55,580
+and nothing changes your code without your approval.
+
+25
+00:01:55,580 --> 00:02:01,530
+It also serves the capsules to ChatGPT over MCP — read-only.
+
+26
+00:02:02,003 --> 00:02:03,966
+BlackBox. Apache 2.0. Pre-alpha.
+
+27
+00:02:03,966 --> 00:02:06,961
+github.com/avimicrosoft2815-pixel/Blackbox/releases
+
+28
+00:02:06,961 --> 00:02:13,690
+Run your app under it, and the next time something fails — start with the evidence.
