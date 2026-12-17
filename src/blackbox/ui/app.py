@@ -572,9 +572,13 @@ class _Handler(BaseHTTPRequestHandler):
         return str(getattr(self.server, "token", ""))
 
     def do_GET(self) -> None:                      # BaseHTTPRequestHandler's spelling, not ours
+        self._body = None
         parsed = urlparse(self.path)
         parts = [part for part in parsed.path.split("/") if part]
         token = self.token
+        # The body is read before the first refusal, whoever is refused: answering a POST while the client is still
+        # writing resets its connection mid-write (`WinError 10053` on Windows) and the client never sees the 400/403.
+        self._drain_body()
         if not parts or not secrets.compare_digest(parts[0], token):
             self._send(404, "text/plain; charset=utf-8", b"not found\n")
             return
@@ -684,6 +688,8 @@ class _Handler(BaseHTTPRequestHandler):
         kind, payload = stored
         return _result_page(token, kind, payload)
 
+    _body: bytes | None = None
+
     def do_POST(self) -> None:
         """The only two writes the app can make, behind four checks and one human.
 
@@ -699,9 +705,13 @@ class _Handler(BaseHTTPRequestHandler):
         The human gate is inside `flows`: an unticked confirmation or a mistyped approval token refuses before anything
         is written.
         """
+        self._body = None
         parsed = urlparse(self.path)
         parts = [part for part in parsed.path.split("/") if part]
         token = self.token
+        # The body is read before the first refusal, whoever is refused: answering a POST while the client is still
+        # writing resets its connection mid-write (`WinError 10053` on Windows) and the client never sees the 400/403.
+        self._drain_body()
         if not parts or not secrets.compare_digest(parts[0], token):
             self._send(404, "text/plain; charset=utf-8", b"not found\n")
             return
@@ -750,17 +760,28 @@ class _Handler(BaseHTTPRequestHandler):
         expected = f"{SCHEME}://{HOST}:{int(getattr(self.server, 'server_address', (HOST, 0))[1])}"
         return origin.rstrip("/") == expected
 
-    def _read_form(self) -> dict[str, list[str]] | None:
+    def _drain_body(self) -> bytes | None:
+        """Read the request body once; `None` when its length is unusable or over `MAX_FORM` (the socket is closed)."""
+        if self._body is not None:
+            return self._body
         try:
             length = int(self.headers.get("Content-Length") or 0)
         except ValueError:
+            self.close_connection = True
             return None
         if length < 0 or length > MAX_FORM:
+            self.close_connection = True
+            return None
+        self._body = self.rfile.read(length)
+        return self._body
+
+    def _read_form(self) -> dict[str, list[str]] | None:
+        body = self._drain_body()
+        if body is None:
             return None
         content_type = (self.headers.get("Content-Type") or "").split(";")[0].strip().lower()
         if content_type != "application/x-www-form-urlencoded":
             return None
-        body = self.rfile.read(length)
         return parse_qs(body.decode("utf-8", "replace"), keep_blank_values=True)
 
     @staticmethod

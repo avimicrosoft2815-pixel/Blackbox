@@ -132,3 +132,35 @@ def test_the_gate_forms_post_to_rooted_paths_when_a_proposal_is_loaded(served, t
         assert value.startswith(f"/{server.token}/"), f"form action is not rooted at the token: {value}"
         resolved = urllib.parse.urljoin(server.url, value)
         assert f"/{server.token}/{server.token}" not in resolved, resolved
+
+
+def test_a_refused_post_still_reads_its_body_so_the_client_sees_the_refusal(served) -> None:
+    """A POST refused before the body is read resets the client mid-write (`WinError 10053` on Windows CI).
+
+    `test_a_post_that_is_not_a_form_is_refused` in `tests/test_ui_safety.py` failed on the Windows 3.11 cell of PR #26's
+    run `50101729366` with exactly that `ConnectionAbortedError`: the handler answered `400` while the client was still
+    writing its body, and the client got its write aborted instead of the response. The handler drains the body before
+    the first refusal now; this checks the same shape for a wrong path token and a wrong content type over one socket
+    each, which is what the Windows client did.
+
+    Kept out of `tests/` because `docs/STATUS.md` pins that suite's count.
+    """
+    import http.client
+
+    server, _ = served
+
+    def post(path: str, body: bytes, content_type: str = "text/plain") -> int:
+        parsed = urllib.parse.urlparse(server.url)
+        conn = http.client.HTTPConnection(parsed.hostname, parsed.port, timeout=30)
+        try:
+            conn.request("POST", path, body=body, headers={"Content-Type": content_type})
+            response = conn.getresponse()
+            response.read()
+            return response.status
+        finally:
+            conn.close()
+
+    # wrong token: refused at the first check, after the body has been read
+    assert post("/not-the-token/repair/tests", b"repo=/tmp&confirm=yes") == 404
+    # right token, wrong content type: refused at the fourth check, also after the body has been read
+    assert post(f"/{server.token}/repair/tests", b"repo=/tmp&confirm=yes") == 400

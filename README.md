@@ -3,11 +3,11 @@
 **A local-first flight recorder for programs that call a model.** Run your app under it; if the app dies, the run is
 already on disk, and you can read back what it was doing — offline, with no account and no server.
 
-**pre-alpha.** One person built this with an agent in a sandbox, and the honest status is in
-[`docs/STATUS.md`](docs/STATUS.md): what is green, what is pending, and what could not be tested here. Nobody has run this
-on a Mac by hand; on the current commit the three macOS CI jobs **never reached a runner** — GitHub answered
-"The job was not acquired by Runner of type hosted even after multiple attempts", with its own capacity notice — so
-macOS is *unmeasured* here, not passing.
+**Early (0.1.0).** One person built this with an agent in a sandbox. The published release is on GitHub Releases, not
+PyPI; the gates in [`docs/gates/`](docs/gates/README.md) are not signed by an independent reviewer; and
+[`docs/limitations.md`](docs/limitations.md) lists what has not been run by a person. On `4f59107` the CI passed all
+eleven jobs — Linux, Windows and macOS on Python 3.11, 3.12 and 3.13, plus `docs` and `go-reader` — but nobody has used
+the app on a Mac by hand.
 
 ## Install
 
@@ -15,6 +15,10 @@ macOS is *unmeasured* here, not passing.
 Linux `.deb` and the Windows installer, with `SHA256SUMS`. It is **not on PyPI**: the name `blackbox-recorder` there
 belongs to a different project, so a bare `pip install blackbox-recorder` installs that one and not this one. The
 release notes are in [`docs/RELEASE-NOTES-0.1.0.md`](docs/RELEASE-NOTES-0.1.0.md).
+
+The `v0.1.0` tag predates the app-link fix (`1aacbe0`), so the 0.1.0 assets are re-cut from the final `main` with
+`tools/release/recut.sh v0.1.0` once the fix is merged; [`docs/LAUNCH.md`](docs/LAUNCH.md) is the checklist and the
+check that the published wheel carries the fix.
 
 **The library / CLI on any OS**, Python 3.11+ and nothing else at runtime — install the release wheel by URL:
 
@@ -118,19 +122,21 @@ Data lives where you ran the app (`./tape/`, `./capsules/`); `--data-dir` puts i
 
 ## What this does not do — read this before trusting it
 
-- **Node-to-node links are not recorded.** A run's capsule has run/tape edges and per-call edges, but **0 node-level
-  edges**: the proxy's vantage has no node identity, so no edge joins two recorded nodes (P3B-03, defect 55,
-  [`docs/node-edges.md`](docs/node-edges.md)). What a call belongs to is `exact`, `partial` or `ambiguous`, and it is
-  labelled as such rather than guessed.
+- **Node-level edges need a node API on the app side.** The proxy opens a span of its own for each forwarded call and
+  joins it to the app's node by a per-call id, so `openai` inside `blackbox.api.run` records **2 node-level edges**
+  (app node ↔ proxy span, `node_join: exact`). A program with no node API — a Node client, or `openai`/`anthropic`
+  used directly — gets **0 node-level
+  edges**, and its `node_join` is `partial` or `unknown` rather than a guess (P3B-03,
+  [`docs/node-edges.md`](docs/node-edges.md), `bench/results/2026-11-18-b4-node-edges.json`).
 - **The SDK seam covers `openai`, `anthropic` and plain HTTP clients that honour the exported base URL** — a program with
   no instrumentation gets no node, and the capsule says so ("no node" is the honest answer, not a blank).
 - **Importers:** only Phoenix has been tried, and it accepts `otlp/spans.pb` (200, read back intact) while rejecting
-  `otlp/spans.json` (415). Langfuse, the OpenTelemetry Collector's OTLP/JSON receiver and Phoenix's gRPC port 4317 are
-  **untested**.
-- **Platforms:** Linux is measured here. All three Windows cells and all three Linux cells pass in CI on this branch.
-  **Every macOS cell is unmeasured**: the jobs were never acquired by a runner (GitHub's macOS arm64 capacity limit), and
-  nobody has run this on a Mac by hand. The last macOS result this repository holds is from `66ece0f`, where 3.11, 3.12
-  and 3.13 passed.
+  `otlp/spans.json` (415). Langfuse, the OpenTelemetry Collector, Tempo, Jaeger and Phoenix's gRPC port 4317 are
+  **untested** (`bench/results/2026-11-18-otlp-importers.json`).
+- **Platforms:** Linux is measured here. **Every macOS cell is** a CI result only — the PR run on `4f59107`
+  (`50091128625`) passed all three, and the push run on the merge commit `7c8b5cb` (`50091193661`) cancelled one macOS
+  cell when the runner was lost; that flakiness is on record here. Nobody has run this on a Mac by hand: macOS is
+  CI-passing and **untested** by hand, which are two different claims.
 - **Durability is per failure class, not universal.** Process death is tested (500 randomized `SIGKILL` trials, 0
   violations); power loss is not claimed. See [`docs/guarantees.md`](docs/guarantees.md).
 - **The watchdog is best-effort.** If the proxy dies, the listener comes back in p50 0.76 ms and the measured worst
@@ -150,6 +156,8 @@ Data lives where you ran the app (`./tape/`, `./capsules/`); `--data-dir` puts i
 
 ## Where to read next
 
+- [`docs/getting-started.md`](docs/getting-started.md) — eight steps from install to a finished incident, with what you should see.
+- [`docs/deploy.md`](docs/deploy.md) — the gateway under a supervisor, the container image, serverless, and what is published.
 - [`docs/desktop.md`](docs/desktop.md) — install, the window, the platform matrix, uninstall and what it keeps.
 - [`docs/STATUS.md`](docs/STATUS.md) — every ticket, its test path, and its result.
 - [`docs/guarantees.md`](docs/guarantees.md) — what survives which failure, and what is not claimed.
@@ -158,6 +166,8 @@ Data lives where you ran the app (`./tape/`, `./capsules/`); `--data-dir` puts i
 - [`docs/progress.md`](docs/progress.md) — the ledger of record.
 - [`demo/blackbox-film/`](demo/blackbox-film/README.md) — the 55-second demo film, its Director Studio, and the synthetic
   incident it shows. `npm run studio` in that directory serves both the studio and the film, locally.
+- [`demo/blackbox-film/journey/`](demo/blackbox-film/journey/README.md) — the 2-minute user-journey film: download, install,
+  record, diagnose, repair, in the real app and the real CLI.
 
 ## Licence
 

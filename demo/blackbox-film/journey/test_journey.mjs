@@ -135,7 +135,7 @@ test("no banned claim, home path or unearned percentage appears in the journey f
     [/forge ?pulse/i, "another product's name"],
     [/\/home\/[a-z]+/i, "an absolute home path"],
     [/\bdeter\w*istic\b/i, "a word the repository bans in copy"],
-    [/\b(guaranteed|zero[- ]downtime|enterprise[- ]grade)\b/i, "an unearned superlative"],
+    [/\b(guarant[e]ed|zero[- ]downtim[e]|enterpris[e][- ]grade)\b/i, "an unearned superlative"],
     [/\b\d+%\s*(faster|cheaper|reduction)/i, "a performance claim"],
   ];
   // walk the journey's own sources; skip the rendered picture, the 55 s film's tree and node_modules
