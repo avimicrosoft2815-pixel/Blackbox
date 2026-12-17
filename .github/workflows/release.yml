@@ -2,7 +2,8 @@ name: release
 
 # Tag-driven release: build the sdist and wheel, verify the wheel installs and answers `--version`, build the Linux
 # `.deb`, attach everything to a GitHub Release with a `SHA256SUMS` file, and build/push the gateway image to GHCR.
-# Nothing here runs on a push to a branch; it runs when a `v*` tag is pushed (or by hand with `workflow_dispatch`).
+# Nothing here runs on a push to a branch. It runs only when a `v*` tag is pushed: the release's tag is
+# `GITHUB_REF_NAME`, and a manual dispatch on a branch would make that a branch name.
 #
 # Why there is no PyPI job: the distribution name `blackbox-recorder` on PyPI is owned by an unrelated project
 # (`https://pypi.org/project/blackbox-recorder/`, 0.4.3), so `pip install blackbox-recorder` would install that project,
@@ -16,7 +17,6 @@ on:
   push:
     tags:
       - "v*"
-  workflow_dispatch:
 
 permissions:
   contents: write
@@ -108,12 +108,15 @@ jobs:
           sha256sum * > SHA256SUMS
           cat SHA256SUMS
           cd ..
+          notes="docs/RELEASE-NOTES-${tag#v}.md"
+          [ -f "$notes" ] || notes="docs/RELEASE-CANDIDATE.md"
           if gh release view "$tag" >/dev/null 2>&1; then
             gh release upload "$tag" release-files/* --clobber
-            gh release edit "$tag" --draft=false --prerelease=false
+            # Re-running a tag refreshes the notes from the tagged tree, so a corrected page is not left stale on the
+            # release. (The Windows job appends its installer's sha256 line after this job on a fresh tag; a re-run of
+            # this step would drop that line — the installer's digest is also on the asset itself in the API.)
+            gh release edit "$tag" --draft=false --prerelease=false --notes-file "$notes"
           else
-            notes="docs/RELEASE-NOTES-${tag#v}.md"
-            [ -f "$notes" ] || notes="docs/RELEASE-CANDIDATE.md"
             gh release create "$tag" release-files/* --title "BlackBox $tag" --notes-file "$notes"
           fi
 
