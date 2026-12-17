@@ -15,6 +15,7 @@ from blackbox import __version__
 from blackbox import constants as C
 
 HELP = ("`status` prints the build line; `run -- cmd` runs a command under the recorder; "
+        "`proxy` runs the loopback gateway on its own until stopped, then seals its tape; "
         "`desktop [path]` opens the viewer in a window of its own; "
         "`view <capsule>` writes one offline HTML page; `serve <capsule>` serves it on loopback once; "
         "`diagnose <capsule>` reports what a capsule's evidence supports; "
@@ -34,6 +35,7 @@ HELP = ("`status` prints the build line; `run -- cmd` runs a command under the r
 # `socketserver` and `mimetypes` (defect 64). The dispatch is a name, and a name costs nothing until it is imported.
 COMMANDS: dict[str, tuple[str, str]] = {
     "run": ("blackbox.rec.launcher", "main"),
+    "proxy": ("blackbox.cli.cmd_proxy", "main"),
     "ingest": ("blackbox.cli.ingest", "main"),
     "hook": ("blackbox.cli.hook", "main"),
     "view": ("blackbox.ui.viewer", "main"),
@@ -58,8 +60,8 @@ def _load(name: str) -> Callable[[list[str]], int]:
     return entry
 
 
-KNOWN = ("status", "run", "ingest", "hook", "view", "serve", "diagnose", "repair", "link", "capsule", "verify", "ls",
-         "desktop", "index", "retention", "doctor")
+KNOWN = ("status", "run", "proxy", "ingest", "hook", "view", "serve", "diagnose", "repair", "link", "capsule", "verify",
+         "ls", "desktop", "index", "retention", "doctor")
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -95,8 +97,9 @@ def main(argv: list[str] | None = None) -> int:
               f"Tape format v{C.FORMAT_VERSION}.")
         print("See docs/STATUS.md for what is green, what is pending and what is not testable here.")
         return 0
-    print(f"unknown command {args.command!r}; this build implements --version, status, run, desktop, view, serve, "
-          f"diagnose, repair, link, capsule, verify, ls, ingest, hook, index, retention and doctor", file=sys.stderr)
+    print(f"unknown command {args.command!r}; this build implements --version, status, run, proxy, desktop, view, "
+          f"serve, diagnose, repair, link, capsule, verify, ls, ingest, hook, index, retention and doctor",
+          file=sys.stderr)
     return 2
 
 

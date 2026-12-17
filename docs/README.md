@@ -19,6 +19,8 @@
 | fix something that went wrong | `troubleshooting.md`, then `errors.md` for the code |
 | know what is private | `privacy.md` |
 | write against it | `cli.md` (the command contract), `format.md` (the bytes), `attach.md` (which SDK builds are verified) |
+| put it inside your own product | `integrate.md` — the three ways in, the variables per client, the link rules |
+| deploy it | `deploy.md` — local, gateway under a supervisor, container, serverless, and what is not published |
 | understand why a number is what it is | `STATUS.md` (measurements and their JSON), `bench/results/` |
 | review it for release | `gates/README.md`, `gates/READINESS.md`, `gates/G-Capture.md`, `RELEASE-BLOCKERS.md`, `RELEASE-CANDIDATE.md` |
 | see the demo rather than the product | `../demo/blackbox-film/docs/showcase.md` |

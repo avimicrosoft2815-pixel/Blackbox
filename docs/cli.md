@@ -19,6 +19,7 @@ Two conventions run through all of it:
 |---|---|---|---|
 | `status` | prints the build line, format version and command list | `--json` | `0` |
 | `run` | `run -- cmd` runs a command under the recorder, watches for a stall, then recovers the tape | `--json` (one object on stdout after the child exits; the child's own stdout is untouched) | the child's exit code; `2` a command was not given or `blackbox.toml` was refused |
+| `proxy` | `proxy [--port] [--upstream name=url]…` — the loopback gateway on its own: forwards to the configured upstreams, records each call, seals and recovers its tape on SIGINT/SIGTERM | `--json` (one `{"event": "ready", …}` object when the listener is up, one `{"event": "stopped", …}` after shutdown; notices go to stderr) | `0` stopped cleanly, `10` the listener could not bind or the upstream table was refused (`BBX-E140`–`BBX-E143`), `2` usage |
 | `ingest` | the command a coding agent's hook runs (`--tool T --event E`): one inbox file from stdin | one line naming the inbox file it wrote **(stdout belongs to the agent; nothing else is printed)** | always `0` (fail-open: a broken hook must not break the agent) |
 | `hook` | `hook install\|remove\|status` — manages the hook adapters | `--json` | `0` done, `2` usage or a refused settings file |
 | `view` | `view <capsule\|dir> [--out]` — writes one offline HTML page | `--json` | `0`, `2` the target cannot be read |
