@@ -16,7 +16,7 @@ and macOS is experimental.
 | `blackbox_recorder-0.1.0-py3-none-any.whl` | the Python package (CLI, library, viewer, MCP endpoint), no runtime dependency | `pip install` the URL below |
 | `blackbox_recorder-0.1.0.tar.gz` | the source distribution | `pip install` the URL below |
 | `blackbox-recorder_0.1.0_amd64.deb` | Debian/Ubuntu desktop app: `/usr/bin/blackbox`, the window, a `.desktop` entry, the icon, the `.bbx` MIME type | `sudo apt install ./blackbox-recorder_0.1.0_amd64.deb` |
-| `BlackBox-Setup-0.1.0.exe` | Windows 10/11 x64 installer, built by the `package-windows` workflow (**unsigned**) | run it; SmartScreen will warn because there is no signature |
+| `BlackBox-Setup-0.1.0.exe` | Windows 10/11 x64 installer, built by the `package-windows` workflow (**unsigned**); if it is not beside this line yet, download it from that workflow run's `blackbox-windows-installer` artifact | run it; SmartScreen will warn because there is no signature |
 | `SHA256SUMS` | checksums of every file above | `sha256sum -c SHA256SUMS` |
 
 The `.deb` is named `blackbox-recorder` because Debian already has a package named `blackbox` (an X11 window manager)
@@ -70,8 +70,8 @@ unsigned: SmartScreen will show a warning.
 | a run, `ls`, `verify`, `diagnose`, `view` from the installed wheel | the same sandbox, `/tmp/smoke` | run exit 0, capsule recovered, `verify` exit 0 (5 ok, 1 declared), diagnosis written, 49 891-byte offline page with no `http://` in it |
 | the `.deb` builds with `tools/package/linux/build_deb.sh`, extracts with `dpkg-deb -x`, and `usr/bin/blackbox --version` / `status` run from the extracted tree | the same sandbox + `tests/test_desktop_package.py` | 387 entries, 1.1 MiB; launcher works from the extracted tree |
 | the full test suite (`pytest tests`, 1 613 tests) | the same sandbox, 2026-12-17 | green except the three environment-limited checks (shallow-clone ancestry, a pinned trunk sha, commit-message scan) |
-| the Windows installer is built, installed, installed again over itself, uninstalled, and recordings survive | GitHub Actions `package-windows` workflow, `windows-latest` | see the run linked on this release page; the workflow proves the unattended path only |
-| the gateway image builds and pushes to GHCR | GitHub Actions `release` workflow, `ubuntu-latest` | see the workflow run for this tag |
+| the Windows installer is built, installed, installed again over itself, uninstalled, and recordings survive | GitHub Actions `package-windows` workflow, run [`50046127380`](https://github.com/avimicrosoft2815-pixel/Blackbox/actions/runs/50046127380), `windows-latest` | **green**: staged tree, `--version`, `doctor --json`, a real recording run, installer compile, silent install, installed tree run, second install over the first, uninstall, recordings kept. The `.exe` is an Actions artifact (`blackbox-windows-installer`); it is attached to this release separately, and the run proves the unattended path only |
+| the gateway image builds and pushes to GHCR | GitHub Actions `release` workflow, run [`50046135083`](https://github.com/avimicrosoft2815-pixel/Blackbox/actions/runs/50046135083), `ubuntu-latest` | **green** on the rerun: `ghcr.io/avimicrosoft2815-pixel/blackbox:0.1.0` and `:latest` pushed. The Dockerfile was never built on this sandbox (no container engine); this CI run is its first build |
 | the MCP endpoint (`blackbox mcp`) against a real HTTP client over loopback, 13 checks | `examples/verify/test_mcp_chatgpt.py` in the build sandbox | 13 passed; a live ChatGPT account calling it through a tunnel is unmeasured |
 
 ## What this release is not
@@ -84,8 +84,8 @@ unsigned: SmartScreen will show a warning.
   wizard. CI drives the installed tree unattended; it cannot open a window.
 * **macOS is experimental.** The suite runs on `macos-latest` in CI; nobody has used the app on a Mac by hand, and
   there is no macOS installer — only the wheel.
-* **No container image on a registry until this release's `image` job finishes.** Until then, build
-  `examples/docker/Dockerfile` yourself.
+* **The gateway image is `ghcr.io/avimicrosoft2815-pixel/blackbox:0.1.0`** (and `:latest`), pushed by this tag's
+  `release` workflow. It has never been started on a Docker host by hand; the Dockerfile's first build is that CI job.
 * **Gates are not signed by an independent reviewer.** `docs/gates/G-Capture.md` is an unsigned candidate; the others
   are pending. Nothing in this repository says the product is release-ready; this tag says the artefacts exist and
   were exercised where the table above says.
